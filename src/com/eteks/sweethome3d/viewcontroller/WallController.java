@@ -1215,56 +1215,49 @@ public class WallController implements Controller {
   
   private static void moveWallPoints(Wall wall, Float xStart, Float yStart, Float xEnd, Float yEnd) {
     Wall wallAtStart = wall.getWallAtStart();
-    if (xStart != null) {
-      wall.setXStart(xStart);
-      // If wall is joined to a wall at its start 
-      if (wallAtStart != null) {
-        // Move the wall start point or end point
-        if (wallAtStart.getWallAtStart() == wall) {
-          wallAtStart.setXStart(xStart);
-        } else if (wallAtStart.getWallAtEnd() == wall) {
-          wallAtStart.setXEnd(xStart);
-        }
-      }
-    }
-    if (yStart != null) {
-      wall.setYStart(yStart);
-      // If wall is joined to a wall at its start 
-      if (wallAtStart != null) {
-        // Move the wall start point or end point
-        if (wallAtStart.getWallAtStart() == wall) {
-          wallAtStart.setYStart(yStart);
-        } else if (wallAtStart.getWallAtEnd() == wall) {
-          wallAtStart.setYEnd(yStart);
-        }
-      }
-    }
+    moveWallCoordinate(wall, wallAtStart, WallEnd.START, Axis.X, xStart);
+    moveWallCoordinate(wall, wallAtStart, WallEnd.START, Axis.Y, yStart);
+
     Wall wallAtEnd = wall.getWallAtEnd();
-    if (xEnd != null) {
-      wall.setXEnd(xEnd);
-      // If wall is joined to a wall at its end  
-      if (wallAtEnd != null) {
-        // Move the wall start point or end point
-        if (wallAtEnd.getWallAtStart() == wall) {
-          wallAtEnd.setXStart(xEnd);
-        } else if (wallAtEnd.getWallAtEnd() == wall) {
-          wallAtEnd.setXEnd(xEnd);
-        }
-      }
+    moveWallCoordinate(wall, wallAtEnd, WallEnd.END, Axis.X, xEnd);
+    moveWallCoordinate(wall, wallAtEnd, WallEnd.END, Axis.Y, yEnd);
+  }
+
+  private static void moveWallCoordinate(Wall wall, Wall joinedWall, WallEnd end,
+                                         Axis axis, Float coordinate) {
+    if (coordinate == null) {
+      return;
     }
-    if (yEnd != null) {
-      wall.setYEnd(yEnd);
-      // If wall is joined to a wall at its end  
-      if (wallAtEnd != null) {
-        // Move the wall start point or end point
-        if (wallAtEnd.getWallAtStart() == wall) {
-          wallAtEnd.setYStart(yEnd);
-        } else if (wallAtEnd.getWallAtEnd() == wall) {
-          wallAtEnd.setYEnd(yEnd);
-        }
+
+    setWallCoordinate(wall, end, axis, coordinate);
+    if (joinedWall != null) {
+      if (joinedWall.getWallAtStart() == wall) {
+        setWallCoordinate(joinedWall, WallEnd.START, axis, coordinate);
+      } else if (joinedWall.getWallAtEnd() == wall) {
+        setWallCoordinate(joinedWall, WallEnd.END, axis, coordinate);
       }
     }
   }
+
+  private static void setWallCoordinate(Wall wall, WallEnd end, Axis axis, float coordinate) {
+    if (axis == Axis.X) {
+      if (end == WallEnd.START) {
+        wall.setXStart(coordinate);
+      } else {
+        wall.setXEnd(coordinate);
+      }
+    } else {
+      if (end == WallEnd.START) {
+        wall.setYStart(coordinate);
+      } else {
+        wall.setYEnd(coordinate);
+      }
+    }
+  }
+
+  private enum WallEnd { START, END }
+
+  private enum Axis { X, Y }
 
   /**
    * Stores the current properties values of a modified wall.
