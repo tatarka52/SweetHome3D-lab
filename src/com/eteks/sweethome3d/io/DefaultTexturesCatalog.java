@@ -369,8 +369,8 @@ public class DefaultTexturesCatalog extends TexturesCatalog {
         texturesUrl, texturesResourcesUrlBase);
     float width = Float.parseFloat(resource.getString(PropertyKey.WIDTH.getKey(index)));
     float height = Float.parseFloat(resource.getString(PropertyKey.HEIGHT.getKey(index)));
-    String creator = getOptionalString(resource, PropertyKey.CREATOR.getKey(index));
-    String id = getOptionalString(resource, PropertyKey.ID.getKey(index));
+    String creator = ResourceBundleTools.getOptionalString(resource, PropertyKey.CREATOR.getKey(index));
+    String id = ResourceBundleTools.getOptionalString(resource, PropertyKey.ID.getKey(index));
 
     return new CatalogTexture(id, name, image, width, height, creator);
   }
@@ -422,19 +422,6 @@ public class DefaultTexturesCatalog extends TexturesCatalog {
           throw new IllegalArgumentException("Invalid URL", ex2);
         }
       }
-    }
-  }
-
-  /**
-   * Returns the value of <code>propertyKey</code> in <code>resource</code>, 
-   * or <code>null</code> if the property doesn't exist.
-   */
-  private String getOptionalString(ResourceBundle resource, 
-                                   String propertyKey) {
-    try {
-      return resource.getString(propertyKey);
-    } catch (MissingResourceException ex) {
-      return null;
     }
   }
 }

@@ -19,7 +19,6 @@
  */
 package com.eteks.sweethome3d.io;
 
-import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
 import com.eteks.sweethome3d.model.Library;
@@ -70,20 +69,12 @@ class DefaultLibrary implements Library {
   public DefaultLibrary(String location, String type, ResourceBundle resource) {
     this.location = location;
     this.type = type;
-    this.id = getOptionalString(resource, ID);
-    this.name = getOptionalString(resource, NAME);
-    this.description = getOptionalString(resource, DESCRIPTION);
-    this.version = getOptionalString(resource, VERSION);
-    this.license = getOptionalString(resource, LICENSE);
-    this.provider = getOptionalString(resource, PROVIDER);
-  }
-
-  private String getOptionalString(ResourceBundle resource, String propertyKey) {
-    try {
-      return resource.getString(propertyKey);
-    } catch (MissingResourceException ex) {
-      return null;
-    }
+    this.id = ResourceBundleTools.getOptionalString(resource, ID);
+    this.name = ResourceBundleTools.getOptionalString(resource, NAME);
+    this.description = ResourceBundleTools.getOptionalString(resource, DESCRIPTION);
+    this.version = ResourceBundleTools.getOptionalString(resource, VERSION);
+    this.license = ResourceBundleTools.getOptionalString(resource, LICENSE);
+    this.provider = ResourceBundleTools.getOptionalString(resource, PROVIDER);
   }
 
   /**
