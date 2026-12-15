@@ -578,31 +578,35 @@ public class WallController implements Controller {
    * <code>updateEndPoint</code> is <code>true</code>.
    */
   private void setLength(Float length, boolean updateEndPoint) {
-    if (length != this.length) {
-      Float oldLength = this.length;
-      this.length = length;
-      this.propertyChangeSupport.firePropertyChange(Property.LENGTH.name(), oldLength, length);
-      
-      if (updateEndPoint) {
-        Float xStart = getXStart();
-        Float yStart = getYStart();
-        Float xEnd = getXEnd();
-        Float yEnd = getYEnd();
-        if (xStart != null && yStart != null && xEnd != null && yEnd != null && length != null) {
-          if (getArcExtentInDegrees() != null && getArcExtentInDegrees().floatValue() == 0) {
-            double wallAngle = Math.atan2(yStart - yEnd, xEnd - xStart);
-            setXEnd((float)(xStart + length * Math.cos(wallAngle)));
-            setYEnd((float)(yStart - length * Math.sin(wallAngle)));
-          } else {
-            throw new UnsupportedOperationException(
-                "Computing end point of a round wall from its length not supported");
-          }
-        } else {
-          setXEnd(null);
-          setYEnd(null);
-        }
-      }
+    if (length == this.length) {
+      return;
     }
+
+    Float oldLength = this.length;
+    this.length = length;
+    this.propertyChangeSupport.firePropertyChange(Property.LENGTH.name(), oldLength, length);
+    if (!updateEndPoint) {
+      return;
+    }
+
+    Float xStart = getXStart();
+    Float yStart = getYStart();
+    Float xEnd = getXEnd();
+    Float yEnd = getYEnd();
+    if (xStart == null || yStart == null || xEnd == null || yEnd == null || length == null) {
+      setXEnd(null);
+      setYEnd(null);
+      return;
+    }
+
+    if (getArcExtentInDegrees() == null || getArcExtentInDegrees().floatValue() != 0) {
+      throw new UnsupportedOperationException(
+          "Computing end point of a round wall from its length not supported");
+    }
+
+    double wallAngle = Math.atan2(yStart - yEnd, xEnd - xStart);
+    setXEnd((float)(xStart + length * Math.cos(wallAngle)));
+    setYEnd((float)(yStart - length * Math.sin(wallAngle)));
   }
 
   /**
