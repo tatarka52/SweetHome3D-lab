@@ -669,10 +669,17 @@ public class Wall implements Serializable, Selectable, Elevatable {
    * @since 3.4
    */
   public boolean isAtLevel(Level level) {
-    return this.level == level
-        || this.level != null && level != null
-            && this.level.getElevation() <= level.getElevation()
-            && this.level.getElevation() + getWallMaximumHeight() > level.getElevation();
+    if (this.level == level) {
+      return true;
+    }
+    if (this.level == null || level == null) {
+      return false;
+    }
+
+    float wallElevation = this.level.getElevation();
+    float selectedElevation = level.getElevation();
+    return wallElevation <= selectedElevation
+        && wallElevation + getWallMaximumHeight() > selectedElevation;
   }
   
   /**
