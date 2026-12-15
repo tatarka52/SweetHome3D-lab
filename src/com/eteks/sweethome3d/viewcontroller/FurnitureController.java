@@ -489,14 +489,9 @@ public class FurnitureController implements Controller {
       final boolean basePlanLocked = this.home.isBasePlanLocked();
       final List<Selectable> oldSelection = this.home.getSelectedItems();
       List<HomePieceOfFurniture> homeFurniture = this.home.getFurniture();
-      // Sort the grouped furniture in the ascending order of their index in home
-      Map<Integer, HomePieceOfFurniture> sortedMap = 
-          new TreeMap<Integer, HomePieceOfFurniture>(); 
-      for (HomePieceOfFurniture piece : selectedFurniture) {
-        sortedMap.put(homeFurniture.indexOf(piece), piece);
-      }
+      Map<Integer, HomePieceOfFurniture> sortedMap = sortFurnitureByHomeIndex(selectedFurniture, homeFurniture);
       final HomePieceOfFurniture [] groupPieces = sortedMap.values().
-          toArray(new HomePieceOfFurniture [sortedMap.size()]); 
+          toArray(new HomePieceOfFurniture [sortedMap.size()]);
       final int [] groupPiecesIndex = new int [groupPieces.length];
       final Level [] groupPiecesLevel = new Level [groupPieces.length];
       final float [] groupPiecesElevation = new float [groupPieces.length];
@@ -520,30 +515,20 @@ public class FurnitureController implements Controller {
         i++;
       }
 
-      // Ensure that the lead piece is first to force the angle of the group on this piece
-      int leadPieceIndex = selectedFurniture.indexOf(this.leadSelectedPieceOfFurniture);
-      if (leadPieceIndex > 0) {
-        selectedFurniture.remove(this.leadSelectedPieceOfFurniture);
-        selectedFurniture.add(0, this.leadSelectedPieceOfFurniture);
-      }
-      final HomeFurnitureGroup furnitureGroup = createHomeFurnitureGroup(selectedFurniture);
-      final float [] groupPiecesNewElevation = new float [groupPieces.length];
-      i = 0;
-      for (HomePieceOfFurniture piece : sortedMap.values()) {
-        groupPiecesNewElevation [i++] = piece.getElevation();
-      }
+      final HomeFurnitureGroup furnitureGroup = createGroupWithLeadPieceFirst(selectedFurniture);
+      final float [] groupPiecesNewElevation = getFurnitureElevations(groupPieces);
       final int furnitureGroupIndex = homeFurniture.size() - groupPieces.length;
       final boolean movable = furnitureGroup.isMovable();
       final Level groupLevel = minLevel;
-      
-      doGroupFurniture(groupPieces, new HomeFurnitureGroup [] {furnitureGroup}, 
+
+      doGroupFurniture(groupPieces, new HomeFurnitureGroup [] {furnitureGroup},
           new int [] {furnitureGroupIndex}, new Level [] {groupLevel}, basePlanLocked);
       if (this.undoSupport != null) {
         UndoableEdit undoableEdit = new AbstractUndoableEdit() {
             @Override
             public void undo() throws CannotUndoException {
               super.undo();
-              doUngroupFurniture(groupPieces, groupPiecesIndex, 
+              doUngroupFurniture(groupPieces, groupPiecesIndex,
                   new HomeFurnitureGroup [] {furnitureGroup}, groupPiecesLevel, basePlanLocked);
               for (int i = 0; i < groupPieces.length; i++) {
                 groupPieces [i].setElevation(groupPiecesElevation [i]);
@@ -552,7 +537,7 @@ public class FurnitureController implements Controller {
               }
               home.setSelectedItems(oldSelection);
             }
-            
+
             @Override
             public void redo() throws CannotRedoException {
               super.redo();
@@ -562,10 +547,10 @@ public class FurnitureController implements Controller {
               }
               furnitureGroup.setMovable(movable);
               furnitureGroup.setVisible(true);
-              doGroupFurniture(groupPieces, new HomeFurnitureGroup [] {furnitureGroup}, 
+              doGroupFurniture(groupPieces, new HomeFurnitureGroup [] {furnitureGroup},
                   new int [] {furnitureGroupIndex}, new Level [] {groupLevel}, basePlanLocked);
             }
-            
+
             @Override
             public String getPresentationName() {
               return preferences.getLocalizedString(FurnitureController.class, "undoGroupName");
@@ -574,6 +559,35 @@ public class FurnitureController implements Controller {
         this.undoSupport.postEdit(undoableEdit);
       }
     }
+  }
+
+  private Map<Integer, HomePieceOfFurniture> sortFurnitureByHomeIndex(
+      List<HomePieceOfFurniture> selectedFurniture, List<HomePieceOfFurniture> homeFurniture) {
+    // Sort the grouped furniture in the ascending order of their index in home
+    Map<Integer, HomePieceOfFurniture> sortedMap =
+        new TreeMap<Integer, HomePieceOfFurniture>();
+    for (HomePieceOfFurniture piece : selectedFurniture) {
+      sortedMap.put(homeFurniture.indexOf(piece), piece);
+    }
+    return sortedMap;
+  }
+
+  private HomeFurnitureGroup createGroupWithLeadPieceFirst(List<HomePieceOfFurniture> selectedFurniture) {
+    // Ensure that the lead piece is first to force the angle of the group on this piece
+    int leadPieceIndex = selectedFurniture.indexOf(this.leadSelectedPieceOfFurniture);
+    if (leadPieceIndex > 0) {
+      selectedFurniture.remove(this.leadSelectedPieceOfFurniture);
+      selectedFurniture.add(0, this.leadSelectedPieceOfFurniture);
+    }
+    return createHomeFurnitureGroup(selectedFurniture);
+  }
+
+  private float [] getFurnitureElevations(HomePieceOfFurniture [] furniture) {
+    float [] elevations = new float [furniture.length];
+    for (int i = 0; i < furniture.length; i++) {
+      elevations [i] = furniture [i].getElevation();
+    }
+    return elevations;
   }
 
   /**
