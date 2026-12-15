@@ -922,90 +922,97 @@ public class RoomController implements Controller {
       Wall firstWall = null;
       Wall secondWall = null;
       ModifiedWall deletedWall = null;
-      for (Iterator<WallSide> it = wallSides.iterator(); 
+      for (Iterator<WallSide> it = wallSides.iterator();
           it.hasNext() && splitWallSide == null; ) {
         WallSide wallSide = (WallSide)it.next();
         Wall wall = wallSide.getWall();
-        if (wall.getArcExtent() == null) { // Ignore round walls
-          Area wallArea = new Area(getPath(wall.getPoints(), true));
-          for (WallSide intersectedWallSide : wallSides) {
-            Wall intersectedWall = intersectedWallSide.getWall();
-            if (wall != intersectedWall) {
-              Area intersectedWallArea = new Area(getPath(intersectedWall.getPoints(), true));
-              intersectedWallArea.intersect(wallArea);
-              if (!intersectedWallArea.isEmpty()
-                  && intersectedWallArea.isSingular()) {
-                float [] intersection = computeIntersection(
-                    wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), 
-                    intersectedWall.getXStart(), intersectedWall.getYStart(), intersectedWall.getXEnd(), intersectedWall.getYEnd());
-                if (intersection != null) {
-                  // Clone new walls to copy their characteristics 
-                  firstWall = wall.clone();
-                  secondWall = wall.clone();
-                  
-                  // Change split walls end and start point
-                  firstWall.setXEnd(intersection [0]);
-                  firstWall.setYEnd(intersection [1]);
-                  secondWall.setXStart(intersection [0]);
-                  secondWall.setYStart(intersection [1]);
-                  
-                  if (firstWall.getLength() > intersectedWall.getThickness() / 2
-                      && secondWall.getLength() > intersectedWall.getThickness() / 2) {
-                    // If method is called for test purpose
-                    if (deletedWalls == null) { 
-                      return true; 
-                    }
-                    
-                    if (existingWalls == null) {
-                      // Store all walls at start and end in case there would be more than one change on a wall   
-                      existingWalls = new HashMap<Wall, ModifiedWall>(wallSides.size());
-                      for (WallSide side : wallSides) {
-                        if (!existingWalls.containsKey(side.getWall())) {
-                          existingWalls.put(side.getWall(), new ModifiedWall(side.getWall()));
-                        }
-                      }
-                    }
-                    
-                    deletedWall = existingWalls.get(wall);
-                    Wall wallAtStart = wall.getWallAtStart();            
-                    if (wallAtStart != null) {
-                      firstWall.setWallAtStart(wallAtStart);
-                      if (wallAtStart.getWallAtEnd() == wall) {
-                        wallAtStart.setWallAtEnd(firstWall);
-                      } else {
-                        wallAtStart.setWallAtStart(firstWall);
-                      }
-                    }
-                    
-                    Wall wallAtEnd = wall.getWallAtEnd();      
-                    if (wallAtEnd != null) {
-                      secondWall.setWallAtEnd(wallAtEnd);
-                      if (wallAtEnd.getWallAtEnd() == wall) {
-                        wallAtEnd.setWallAtEnd(secondWall);
-                      } else {
-                        wallAtEnd.setWallAtStart(secondWall);
-                      }
-                    }
-                    
-                    firstWall.setWallAtEnd(secondWall);
-                    secondWall.setWallAtStart(firstWall);
+        if (wall.getArcExtent() != null) {
+          continue;
+        }
 
-                    if (wall.getHeightAtEnd() != null) {
-                      Float heightAtIntersecion = wall.getHeight() 
-                          + (wall.getHeightAtEnd() - wall.getHeight()) 
-                            * (float)Point2D.distance(wall.getXStart(), wall.getYStart(), intersection [0], intersection [1])
-                            / wall.getLength();
-                      firstWall.setHeightAtEnd(heightAtIntersecion);
-                      secondWall.setHeight(heightAtIntersecion);
-                    }
-                    
-                    splitWallSide = wallSide;
-                    break;
-                  }
-                }
+        Area wallArea = new Area(getPath(wall.getPoints(), true));
+        for (WallSide intersectedWallSide : wallSides) {
+          Wall intersectedWall = intersectedWallSide.getWall();
+          if (wall == intersectedWall) {
+            continue;
+          }
+
+          Area intersectedWallArea = new Area(getPath(intersectedWall.getPoints(), true));
+          intersectedWallArea.intersect(wallArea);
+          if (intersectedWallArea.isEmpty() || !intersectedWallArea.isSingular()) {
+            continue;
+          }
+
+          float [] intersection = computeIntersection(
+              wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(),
+              intersectedWall.getXStart(), intersectedWall.getYStart(), intersectedWall.getXEnd(), intersectedWall.getYEnd());
+          if (intersection == null) {
+            continue;
+          }
+
+          // Clone new walls to copy their characteristics
+          firstWall = wall.clone();
+          secondWall = wall.clone();
+          firstWall.setXEnd(intersection [0]);
+          firstWall.setYEnd(intersection [1]);
+          secondWall.setXStart(intersection [0]);
+          secondWall.setYStart(intersection [1]);
+
+          if (!(firstWall.getLength() > intersectedWall.getThickness() / 2
+              && secondWall.getLength() > intersectedWall.getThickness() / 2)) {
+            continue;
+          }
+
+          // If method is called for test purpose
+          if (deletedWalls == null) {
+            return true;
+          }
+
+          if (existingWalls == null) {
+            // Store all walls at start and end in case there would be more than one change on a wall
+            existingWalls = new HashMap<Wall, ModifiedWall>(wallSides.size());
+            for (WallSide side : wallSides) {
+              if (!existingWalls.containsKey(side.getWall())) {
+                existingWalls.put(side.getWall(), new ModifiedWall(side.getWall()));
               }
             }
           }
+
+          deletedWall = existingWalls.get(wall);
+          Wall wallAtStart = wall.getWallAtStart();
+          if (wallAtStart != null) {
+            firstWall.setWallAtStart(wallAtStart);
+            if (wallAtStart.getWallAtEnd() == wall) {
+              wallAtStart.setWallAtEnd(firstWall);
+            } else {
+              wallAtStart.setWallAtStart(firstWall);
+            }
+          }
+
+          Wall wallAtEnd = wall.getWallAtEnd();
+          if (wallAtEnd != null) {
+            secondWall.setWallAtEnd(wallAtEnd);
+            if (wallAtEnd.getWallAtEnd() == wall) {
+              wallAtEnd.setWallAtEnd(secondWall);
+            } else {
+              wallAtEnd.setWallAtStart(secondWall);
+            }
+          }
+
+          firstWall.setWallAtEnd(secondWall);
+          secondWall.setWallAtStart(firstWall);
+
+          if (wall.getHeightAtEnd() != null) {
+            Float heightAtIntersecion = wall.getHeight()
+                + (wall.getHeightAtEnd() - wall.getHeight())
+                  * (float)Point2D.distance(wall.getXStart(), wall.getYStart(), intersection [0], intersection [1])
+                  / wall.getLength();
+            firstWall.setHeightAtEnd(heightAtIntersecion);
+            secondWall.setHeight(heightAtIntersecion);
+          }
+
+          splitWallSide = wallSide;
+          break;
         }
       }
       
