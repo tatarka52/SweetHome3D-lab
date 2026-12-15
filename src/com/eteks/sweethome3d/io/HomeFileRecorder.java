@@ -85,13 +85,18 @@ public class HomeFileRecorder implements HomeRecorder {
         && !homeFile.canWrite()) {
       throw new RecorderException("Can't write over file " + name);
     }
-    
+
+    File tempFile = writeHomeToTemporaryFile(home, name);
+    copyTemporaryHomeFile(tempFile, homeFile, name);
+  }
+
+  private File writeHomeToTemporaryFile(Home home, String name) throws RecorderException {
     DefaultHomeOutputStream homeOut = null;
     File tempFile = null;
     try {
-      // Open a stream on a temporary file 
+      // Open a stream on a temporary file
       tempFile = OperatingSystem.createTemporaryFile("save", ".sweethome3d");
-      homeOut = new DefaultHomeOutputStream(new FileOutputStream(tempFile), 
+      homeOut = new DefaultHomeOutputStream(new FileOutputStream(tempFile),
           this.compressionLevel, this.includeOnlyTemporaryContent);
       // Write home with HomeOuputStream
       homeOut.writeHome(home);
@@ -108,7 +113,10 @@ public class HomeFileRecorder implements HomeRecorder {
         throw new RecorderException("Can't close temporary file " + name, ex);
       }
     }
+    return tempFile;
+  }
 
+  private void copyTemporaryHomeFile(File tempFile, File homeFile, String name) throws RecorderException {
     // Open destination file
     OutputStream out;
     try {
@@ -119,29 +127,29 @@ public class HomeFileRecorder implements HomeRecorder {
       }
       throw new RecorderException("Can't save file " + name, ex);
     }
-    
+
     // Copy temporary file to home file
     // Overwriting home file will ensure that its rights are kept
     byte [] buffer = new byte [8192];
     InputStream in = null;
     try {
-      in = new FileInputStream(tempFile);          
-      int size; 
+      in = new FileInputStream(tempFile);
+      int size;
       while ((size = in.read(buffer)) != -1) {
         out.write(buffer, 0, size);
       }
-    } catch (IOException ex) { 
+    } catch (IOException ex) {
       throw new RecorderException("Can't copy file " + tempFile + " to " + name);
     } finally {
       try {
-        if (out != null) {          
+        if (out != null) {
           out.close();
         }
       } catch (IOException ex) {
         throw new RecorderException("Can't close file " + name, ex);
       }
       try {
-        if (in != null) {          
+        if (in != null) {
           in.close();
           tempFile.delete();
         }
