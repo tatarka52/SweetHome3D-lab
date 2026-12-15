@@ -532,8 +532,8 @@ public class DefaultFurnitureCatalog extends FurnitureCatalog {
    * @return the read piece of furniture or <code>null</code> if the piece at the given index doesn't exist.
    * @throws MissingResourceException if mandatory keys are not defined.
    */
-  protected CatalogPieceOfFurniture readPieceOfFurniture(ResourceBundle resource, 
-                                                         int index, 
+  protected CatalogPieceOfFurniture readPieceOfFurniture(ResourceBundle resource,
+                                                         int index,
                                                          URL furnitureCatalogUrl,
                                                          URL furnitureResourcesUrlBase) {
     String name = null;
@@ -546,33 +546,15 @@ public class DefaultFurnitureCatalog extends FurnitureCatalog {
     String id = getOptionalString(resource, PropertyKey.ID.getKey(index), null);
     String description = getOptionalString(resource, PropertyKey.DESCRIPTION.getKey(index), null);
     String information = getOptionalString(resource, PropertyKey.INFORMATION.getKey(index), null);
-    String tagsString = getOptionalString(resource, PropertyKey.TAGS.getKey(index), null);
-    String [] tags;
-    if (tagsString != null) {
-      tags = tagsString.split("\\s*,\\s*");
-    } else {
-      tags = new String [0];
-    }
-    String creationDateString = getOptionalString(resource, PropertyKey.CREATION_DATE.getKey(index), null);
-    Long creationDate = null;
-    if (creationDateString != null) {
-      try {
-        creationDate = new SimpleDateFormat("yyyy-MM-dd").parse(creationDateString).getTime();
-      } catch (ParseException ex) {
-        throw new IllegalArgumentException("Can't parse date "+ creationDateString, ex);
-      }
-    }
-    String gradeString = getOptionalString(resource, PropertyKey.GRADE.getKey(index), null);
-    Float grade = null;
-    if (gradeString != null) {
-      grade = Float.valueOf(gradeString);
-    }
-    Content icon  = getContent(resource, PropertyKey.ICON.getKey(index), 
+    String [] tags = readTags(resource, index);
+    Long creationDate = readCreationDate(resource, index);
+    Float grade = readGrade(resource, index);
+    Content icon  = getContent(resource, PropertyKey.ICON.getKey(index),
         furnitureCatalogUrl, furnitureResourcesUrlBase, false, false);
-    Content planIcon = getContent(resource, PropertyKey.PLAN_ICON.getKey(index), 
+    Content planIcon = getContent(resource, PropertyKey.PLAN_ICON.getKey(index),
         furnitureCatalogUrl, furnitureResourcesUrlBase, false, true);
     boolean multiPartModel = getOptionalBoolean(resource, PropertyKey.MULTI_PART_MODEL.getKey(index), false);
-    Content model = getContent(resource, PropertyKey.MODEL.getKey(index), 
+    Content model = getContent(resource, PropertyKey.MODEL.getKey(index),
         furnitureCatalogUrl, furnitureResourcesUrlBase, multiPartModel, false);
     float width = Float.parseFloat(resource.getString(PropertyKey.WIDTH.getKey(index)));
     float depth = Float.parseFloat(resource.getString(PropertyKey.DEPTH.getKey(index)));
@@ -580,25 +562,15 @@ public class DefaultFurnitureCatalog extends FurnitureCatalog {
     float elevation = getOptionalFloat(resource, PropertyKey.ELEVATION.getKey(index), 0);
     boolean movable = Boolean.parseBoolean(resource.getString(PropertyKey.MOVABLE.getKey(index)));
     boolean doorOrWindow = Boolean.parseBoolean(resource.getString(PropertyKey.DOOR_OR_WINDOW.getKey(index)));
-    String staircaseCutOutShape = getOptionalString(resource, PropertyKey.STAIRCASE_CUT_OUT_SHAPE.getKey(index), null);     
+    String staircaseCutOutShape = getOptionalString(resource, PropertyKey.STAIRCASE_CUT_OUT_SHAPE.getKey(index), null);
     float [][] modelRotation = getModelRotation(resource, PropertyKey.MODEL_ROTATION.getKey(index));
     // By default creator is eTeks
     String creator = getOptionalString(resource, PropertyKey.CREATOR.getKey(index), null);
     boolean resizable = getOptionalBoolean(resource, PropertyKey.RESIZABLE.getKey(index), true);
     boolean deformable = getOptionalBoolean(resource, PropertyKey.DEFORMABLE.getKey(index), true);
     boolean texturable = getOptionalBoolean(resource, PropertyKey.TEXTURABLE.getKey(index), true);
-    BigDecimal price = null;
-    try {
-      price = new BigDecimal(resource.getString(PropertyKey.PRICE.getKey(index)));
-    } catch (MissingResourceException ex) {
-      // By default price is null
-    }
-    BigDecimal valueAddedTaxPercentage = null;
-    try {
-      valueAddedTaxPercentage = new BigDecimal(resource.getString(PropertyKey.VALUE_ADDED_TAX_PERCENTAGE.getKey(index)));
-    } catch (MissingResourceException ex) {
-      // By default price is null
-    }
+    BigDecimal price = readOptionalDecimal(resource, PropertyKey.PRICE, index);
+    BigDecimal valueAddedTaxPercentage = readOptionalDecimal(resource, PropertyKey.VALUE_ADDED_TAX_PERCENTAGE, index);
     String currency = getOptionalString(resource, PropertyKey.CURRENCY.getKey(index), null);
 
     if (doorOrWindow) {
@@ -607,23 +579,53 @@ public class DefaultFurnitureCatalog extends FurnitureCatalog {
       float wallDistancePercentage = getOptionalFloat(
           resource, PropertyKey.DOOR_OR_WINDOW_WALL_DISTANCE.getKey(index), 0) / depth;
       Sash [] sashes = getDoorOrWindowSashes(resource, index, width, depth);
-      return new CatalogDoorOrWindow(id, name, description, information, tags, creationDate, grade, 
-          icon, planIcon, model, width, depth, height, elevation, movable, 
-          wallThicknessPercentage, wallDistancePercentage, sashes, 
+      return new CatalogDoorOrWindow(id, name, description, information, tags, creationDate, grade,
+          icon, planIcon, model, width, depth, height, elevation, movable,
+          wallThicknessPercentage, wallDistancePercentage, sashes,
           modelRotation, creator, resizable, deformable, texturable, price, valueAddedTaxPercentage, currency);
     } else {
       LightSource [] lightSources = getLightSources(resource, index, width, depth, height);
       if (lightSources != null) {
-        return new CatalogLight(id, name, description, information, tags, creationDate, grade, 
-            icon, planIcon, model, width, depth, height, elevation, movable, 
-            lightSources, staircaseCutOutShape, modelRotation, creator, 
+        return new CatalogLight(id, name, description, information, tags, creationDate, grade,
+            icon, planIcon, model, width, depth, height, elevation, movable,
+            lightSources, staircaseCutOutShape, modelRotation, creator,
             resizable, deformable, texturable, price, valueAddedTaxPercentage, currency);
       } else {
-        return new CatalogPieceOfFurniture(id, name, description, information, tags, creationDate, grade, 
-            icon, planIcon, model, width, depth, height, elevation, movable, 
-            staircaseCutOutShape, modelRotation, creator, 
+        return new CatalogPieceOfFurniture(id, name, description, information, tags, creationDate, grade,
+            icon, planIcon, model, width, depth, height, elevation, movable,
+            staircaseCutOutShape, modelRotation, creator,
             resizable, deformable, texturable, price, valueAddedTaxPercentage, currency);
       }
+    }
+  }
+
+  private String [] readTags(ResourceBundle resource, int index) {
+    String tags = getOptionalString(resource, PropertyKey.TAGS.getKey(index), null);
+    return tags != null ? tags.split("\\s*,\\s*") : new String [0];
+  }
+
+  private Long readCreationDate(ResourceBundle resource, int index) {
+    String date = getOptionalString(resource, PropertyKey.CREATION_DATE.getKey(index), null);
+    if (date == null) {
+      return null;
+    }
+    try {
+      return new SimpleDateFormat("yyyy-MM-dd").parse(date).getTime();
+    } catch (ParseException ex) {
+      throw new IllegalArgumentException("Can't parse date " + date, ex);
+    }
+  }
+
+  private Float readGrade(ResourceBundle resource, int index) {
+    String grade = getOptionalString(resource, PropertyKey.GRADE.getKey(index), null);
+    return grade != null ? Float.valueOf(grade) : null;
+  }
+
+  private BigDecimal readOptionalDecimal(ResourceBundle resource, PropertyKey key, int index) {
+    try {
+      return new BigDecimal(resource.getString(key.getKey(index)));
+    } catch (MissingResourceException ex) {
+      return null;
     }
   }
   
