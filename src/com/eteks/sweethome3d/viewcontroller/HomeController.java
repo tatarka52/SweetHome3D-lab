@@ -788,20 +788,23 @@ public class HomeController implements Controller {
     // In creation mode all actions bound to selection are disabled
     view.setEnabled(HomeView.ActionType.DELETE_HOME_FURNITURE,
         homeSelectionContainsDeletableFurniture);
-    view.setEnabled(HomeView.ActionType.DELETE_SELECTION,
-        (catalogSelectionContainsFurniture
-            && this.focusedView == getFurnitureCatalogController().getView())
-        || (homeSelectionContainsDeletableItems 
-            && (this.focusedView == furnitureController.getView()
-                || this.focusedView == getPlanController().getView()
-                || this.focusedView == getHomeController3D().getView())));
-    view.setEnabled(HomeView.ActionType.MODIFY_FURNITURE,
-        (catalogSelectionContainsOneModifiablePiece
-             && this.focusedView == getFurnitureCatalogController().getView())
-        || (homeSelectionContainsFurniture 
-             && (this.focusedView == furnitureController.getView()
-                 || this.focusedView == getPlanController().getView()
-                 || this.focusedView == getHomeController3D().getView())));
+    boolean deleteFromCatalog = catalogSelectionContainsFurniture
+        && this.focusedView == getFurnitureCatalogController().getView();
+    boolean deleteFromHome = !deleteFromCatalog
+        && homeSelectionContainsDeletableItems
+        && (this.focusedView == furnitureController.getView()
+            || this.focusedView == getPlanController().getView()
+            || this.focusedView == getHomeController3D().getView());
+    view.setEnabled(HomeView.ActionType.DELETE_SELECTION, deleteFromCatalog || deleteFromHome);
+
+    boolean modifyFromCatalog = catalogSelectionContainsOneModifiablePiece
+        && this.focusedView == getFurnitureCatalogController().getView();
+    boolean modifyFromHome = !modifyFromCatalog
+        && homeSelectionContainsFurniture
+        && (this.focusedView == furnitureController.getView()
+            || this.focusedView == getPlanController().getView()
+            || this.focusedView == getHomeController3D().getView());
+    view.setEnabled(HomeView.ActionType.MODIFY_FURNITURE, modifyFromCatalog || modifyFromHome);
     view.setEnabled(HomeView.ActionType.MODIFY_WALL,
         homeSelectionContainsWalls);
     view.setEnabled(HomeView.ActionType.REVERSE_WALL_DIRECTION,
