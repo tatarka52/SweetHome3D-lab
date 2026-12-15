@@ -2493,45 +2493,47 @@ public class HomeController implements Controller {
    */
   private String getApplicationOrLibraryUpdateMessage(List<Update> updates,
                                                       String applicationOrLibraryName,
-                                                      String applicationOrLibraryUpdateMessage, 
-                                                      String sizeUpdateMessage, 
+                                                      String applicationOrLibraryUpdateMessage,
+                                                      String sizeUpdateMessage,
                                                       String downloadUpdateMessage) {
     String message = "";
     boolean first = true;
     DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.LONG);
     DecimalFormat megabyteSizeFormat = new DecimalFormat("#,##0.#");
     for (Update update : updates) {
-      String size;
-      if (update.getSize() != null) {
-        // Format at MB format
-        size = String.format(sizeUpdateMessage,
-            megabyteSizeFormat.format(update.getSize() / (1024. * 1024.)));
-      } else {
-        size = "";
-      }
-      message += String.format(applicationOrLibraryUpdateMessage, 
+      String size = formatUpdateSize(update, sizeUpdateMessage, megabyteSizeFormat);
+      message += String.format(applicationOrLibraryUpdateMessage,
           applicationOrLibraryName, update.getVersion(), dateFormat.format(update.getDate()), size);
       if (first) {
         first = false;
-        URL downloadPage = update.getDownloadPage();
-        if (downloadPage == null) {
-          downloadPage = update.getDefaultDownloadPage();
-        }
-        if (downloadPage != null) {
-          message += String.format(downloadUpdateMessage, downloadPage);
-        }
+        message += formatUpdateDownloadLink(update, downloadUpdateMessage);
       }
-      String comment = update.getComment();
-      if (comment == null) {
-        comment = update.getDefaultComment();
-      }
-      if (comment != null) {
-        message += "<p class='separator'/>";
-        message += comment;
-        message += "<p class='separator'/>";        
-      }
+      message += formatUpdateComment(update);
     }
     return message;
+  }
+
+  private String formatUpdateSize(Update update, String sizeUpdateMessage, DecimalFormat sizeFormat) {
+    if (update.getSize() != null) {
+      return String.format(sizeUpdateMessage, sizeFormat.format(update.getSize() / (1024. * 1024.)));
+    }
+    return "";
+  }
+
+  private String formatUpdateDownloadLink(Update update, String downloadUpdateMessage) {
+    URL downloadPage = update.getDownloadPage();
+    if (downloadPage == null) {
+      downloadPage = update.getDefaultDownloadPage();
+    }
+    return downloadPage != null ? String.format(downloadUpdateMessage, downloadPage) : "";
+  }
+
+  private String formatUpdateComment(Update update) {
+    String comment = update.getComment();
+    if (comment == null) {
+      comment = update.getDefaultComment();
+    }
+    return comment != null ? "<p class='separator'/>" + comment + "<p class='separator'/>" : "";
   }
 
   /**
