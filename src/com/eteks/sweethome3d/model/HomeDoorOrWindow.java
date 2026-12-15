@@ -93,9 +93,7 @@ public class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWind
    */
   @Override
   public void setX(float x) {
-    if (getX() != x) {
-      this.boundToWall = false;
-    }
+    resetWallBindingIfChanged(getX(), x);
     super.setX(x);
   }
 
@@ -105,9 +103,7 @@ public class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWind
    */
   @Override
   public void setY(float y) {
-    if (getY() != y) {
-      this.boundToWall = false;
-    }
+    resetWallBindingIfChanged(getY(), y);
     super.setY(y);
   }
 
@@ -117,9 +113,7 @@ public class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWind
    */
   @Override
   public void setAngle(float angle) {
-    if (getAngle() != angle) {
-      this.boundToWall = false;
-    }
+    resetWallBindingIfChanged(getAngle(), angle);
     super.setAngle(angle);
   }
   
@@ -129,10 +123,14 @@ public class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWind
    */
   @Override
   public void setDepth(float depth) {
-    if (getDepth() != depth) {
+    resetWallBindingIfChanged(getDepth(), depth);
+    super.setDepth(depth);
+  }
+
+  private void resetWallBindingIfChanged(float previousValue, float newValue) {
+    if (previousValue != newValue) {
       this.boundToWall = false;
     }
-    super.setDepth(depth);
   }
   
   /**
