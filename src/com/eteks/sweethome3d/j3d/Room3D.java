@@ -62,8 +62,15 @@ public class Room3D extends Object3DBranch {
     MODULATE_TEXTURE_ATTRIBUTES.setTextureMode(TextureAttributes.MODULATE);
   }
   
-  private static final int FLOOR_PART  = 0;
-  private static final int CEILING_PART = 1;
+  private enum RoomPart {
+    FLOOR(0), CEILING(1);
+
+    private final int childIndex;
+
+    RoomPart(int childIndex) {
+      this.childIndex = childIndex;
+    }
+  }
   
   private final Home home;
 
@@ -99,11 +106,11 @@ public class Room3D extends Object3DBranch {
     if (ignoreCeilingPart
         || (ignoreInvisiblePart
             && !room.isCeilingVisible())) {
-      removeChild(CEILING_PART);
+      removeChild(RoomPart.CEILING.childIndex);
     }
     if (ignoreInvisiblePart
         && !room.isFloorVisible()) {
-      removeChild(FLOOR_PART);
+      removeChild(RoomPart.FLOOR.childIndex);
     }
   }
 
@@ -149,12 +156,12 @@ public class Room3D extends Object3DBranch {
    * Sets the 3D geometry of this room shapes that matches its 2D geometry.  
    */
   private void updateRoomGeometry() {
-    updateRoomPartGeometry(FLOOR_PART, ((Room)getUserData()).getFloorTexture());
-    updateRoomPartGeometry(CEILING_PART, ((Room)getUserData()).getCeilingTexture());
+    updateRoomPartGeometry(RoomPart.FLOOR, ((Room)getUserData()).getFloorTexture());
+    updateRoomPartGeometry(RoomPart.CEILING, ((Room)getUserData()).getCeilingTexture());
   }
   
-  private void updateRoomPartGeometry(int roomPart, HomeTexture texture) {
-    Shape3D roomShape = (Shape3D)getChild(roomPart);
+  private void updateRoomPartGeometry(RoomPart roomPart, HomeTexture texture) {
+    Shape3D roomShape = (Shape3D)getChild(roomPart.childIndex);
     int currentGeometriesCount = roomShape.numGeometries();
     Room room = (Room)getUserData();
     if (room.getLevel() == null || room.getLevel().isVisible()) {
@@ -170,11 +177,11 @@ public class Room3D extends Object3DBranch {
   /**
    * Returns room geometry computed from its points.
    */
-  private Geometry [] createRoomGeometries(int roomPart, HomeTexture texture) {
+  private Geometry [] createRoomGeometries(RoomPart roomPart, HomeTexture texture) {
     Room room = (Room)getUserData();
     float [][] points = room.getPoints();
-    if ((roomPart == FLOOR_PART && room.isFloorVisible()
-         || roomPart == CEILING_PART && room.isCeilingVisible())
+    if ((roomPart == RoomPart.FLOOR && room.isFloorVisible()
+         || roomPart == RoomPart.CEILING && room.isCeilingVisible())
         && points.length > 2) {
       Level roomLevel = room.getLevel();
       List<Level> levels = this.home.getLevels();
@@ -195,7 +202,7 @@ public class Room3D extends Object3DBranch {
       } else {
         firstLevelElevation = levels.get(0).getElevation();
       }
-      boolean floorBottomVisible = roomPart == FLOOR_PART 
+      boolean floorBottomVisible = roomPart == RoomPart.FLOOR
           && roomLevel != null 
           && roomElevation != firstLevelElevation;
 
@@ -207,14 +214,14 @@ public class Room3D extends Object3DBranch {
         Level homeRoomLevel = homeRoom.getLevel();
         if (room == homeRoom // Store also the room itself to know its order among rooms at same elevation
             || roomLevel == homeRoomLevel
-                && (roomPart == FLOOR_PART && homeRoom.isFloorVisible()
-                    || roomPart == CEILING_PART && homeRoom.isCeilingVisible()) 
+                && (roomPart == RoomPart.FLOOR && homeRoom.isFloorVisible()
+                    || roomPart == RoomPart.CEILING && homeRoom.isCeilingVisible())
             || roomLevel != null 
                 && homeRoomLevel != null 
-                && (roomPart == FLOOR_PART 
+                && (roomPart == RoomPart.FLOOR
                         && homeRoom.isFloorVisible()
                         && Math.abs(roomElevation - homeRoomLevel.getElevation()) < 1E-4
-                    || roomPart == CEILING_PART 
+                    || roomPart == RoomPart.CEILING
                         && homeRoom.isCeilingVisible()
                         && !lastLevel
                         && !isLastLevel(homeRoomLevel, levels)
@@ -231,7 +238,7 @@ public class Room3D extends Object3DBranch {
       
       List<HomePieceOfFurniture> visibleStaircases;
       if (roomLevel == null
-          || roomPart == CEILING_PART
+          || roomPart == RoomPart.CEILING
               && lastLevel) {
         visibleStaircases = Collections.emptyList();
       } else {
@@ -241,7 +248,7 @@ public class Room3D extends Object3DBranch {
 
       // Check ceiling points of the last level are at the same elevation
       boolean sameElevation = true;
-      if (roomPart == CEILING_PART
+      if (roomPart == RoomPart.CEILING
           && (roomLevel == null || lastLevel)) {
         float firstPointElevation = getRoomHeightAt(points [0][0], points [0][1]);
         for (int i = 1; i < points.length && sameElevation; i++) {
@@ -269,11 +276,11 @@ public class Room3D extends Object3DBranch {
         removeStaircasesFromArea(visibleStaircases, roomVisibleArea);
         roomPoints = new ArrayList<float[][]>();
         roomHoles = new HashMap<Integer, List<float [][]>>();
-        getAreaPoints(roomVisibleArea, roomPart == CEILING_PART, roomPoints, roomHoles);
+        getAreaPoints(roomVisibleArea, roomPart == RoomPart.CEILING, roomPoints, roomHoles);
       } else {
         boolean clockwise = room.isClockwise();
-        if (clockwise && roomPart == FLOOR_PART
-            || !clockwise && roomPart == CEILING_PART) {
+        if (clockwise && roomPart == RoomPart.FLOOR
+            || !clockwise && roomPart == RoomPart.CEILING) {
           // Reverse points order if they are in the good order
           points = getReversedArray(points);
         }
@@ -307,7 +314,7 @@ public class Room3D extends Object3DBranch {
       
       List<Geometry> geometries = new ArrayList<Geometry> (roomPoints.size() + floorBottomPoints.size());
       boolean computeFloorBorder = roomLevel != null
-          && roomPart == FLOOR_PART 
+          && roomPart == RoomPart.FLOOR
           && roomLevel.getElevation() != firstLevelElevation;
       // Compute room and border geometries
       int i = 0;      
@@ -317,7 +324,7 @@ public class Room3D extends Object3DBranch {
         float [] roomPartPointElevations = new float [roomPartPoints.length];
         boolean roomPartAtSameElevation = true;
         for (int j = 0; j < roomPartPoints.length; j++) {
-          roomPartPointElevations [j] = roomPart == FLOOR_PART 
+          roomPartPointElevations [j] = roomPart == RoomPart.FLOOR
               ? roomElevation 
               : getRoomHeightAt(roomPartPoints [j][0], roomPartPoints [j][1]);
           if (roomPartAtSameElevation && j > 0) {
@@ -352,18 +359,18 @@ public class Room3D extends Object3DBranch {
               if (!roomPartSquare.isEmpty()) {
                 List<float [][]>               geometryPartPointsList = new ArrayList<float [][]>();
                 Map<Integer, List<float [][]>> geometryPartHolesMap = new HashMap<Integer, List<float [][]>>();
-                getAreaPoints(roomPartSquare, roomPart == CEILING_PART, geometryPartPointsList, geometryPartHolesMap);
+                getAreaPoints(roomPartSquare, roomPart == RoomPart.CEILING, geometryPartPointsList, geometryPartHolesMap);
                 for (int j = 0 ; j < geometryPartPointsList.size(); j++) {
                   geometries.add(computeRoomPartGeometry(geometryPartPointsList.get(j), geometryPartHolesMap.get(j), 
                       null, roomLevel, roomPartPointElevations [0], floorBottomElevation, 
-                      roomPart == FLOOR_PART, false, texture));
+                      roomPart == RoomPart.FLOOR, false, texture));
                 }
               }
             }
           }
         } else {
           geometries.add(computeRoomPartGeometry(roomPartPoints, roomHoles.get(i), roomPartPointElevations, roomLevel,
-              roomElevation, floorBottomElevation, roomPart == FLOOR_PART, false, texture));
+              roomElevation, floorBottomElevation, roomPart == RoomPart.FLOOR, false, texture));
         }
         
         if (computeFloorBorder) {
@@ -597,7 +604,7 @@ public class Room3D extends Object3DBranch {
    * Returns the visible staircases among the given <code>furniture</code>.  
    */
   private List<HomePieceOfFurniture> getVisibleStaircases(List<HomePieceOfFurniture> furniture, 
-                                                          int roomPart, Level roomLevel,
+                                                          RoomPart roomPart, Level roomLevel,
                                                           boolean firstLevel) {
     List<HomePieceOfFurniture> visibleStaircases = new ArrayList<HomePieceOfFurniture>(furniture.size());
     for (HomePieceOfFurniture piece : furniture) {
@@ -606,10 +613,10 @@ public class Room3D extends Object3DBranch {
           visibleStaircases.addAll(getVisibleStaircases(((HomeFurnitureGroup)piece).getFurniture(), roomPart, roomLevel, firstLevel));
         } else if (piece.getStaircaseCutOutShape() != null
             && !"false".equalsIgnoreCase(piece.getStaircaseCutOutShape())
-            && ((roomPart == FLOOR_PART 
+            && ((roomPart == RoomPart.FLOOR
                     && piece.getGroundElevation() < roomLevel.getElevation()
                     && piece.getGroundElevation() + piece.getHeight() >= roomLevel.getElevation() - (firstLevel ? 0 : roomLevel.getFloorThickness())
-                || roomPart == CEILING_PART
+                || roomPart == RoomPart.CEILING
                     && piece.getGroundElevation() < roomLevel.getElevation() + roomLevel.getHeight()
                     && piece.getGroundElevation() + piece.getHeight() >= roomLevel.getElevation() + roomLevel.getHeight()))) {
           visibleStaircases.add(piece);
@@ -778,11 +785,11 @@ public class Room3D extends Object3DBranch {
   private void updateRoomAppearance(boolean waitTextureLoadingEnd) {
     Room room = (Room)getUserData();
     boolean ignoreFloorTransparency = room.getLevel() == null || room.getLevel().getElevation() <= 0;
-    updateRoomPartAppearance(((Shape3D)getChild(FLOOR_PART)).getAppearance(), 
+    updateRoomPartAppearance(((Shape3D)getChild(RoomPart.FLOOR.childIndex)).getAppearance(),
         room.getFloorTexture(), waitTextureLoadingEnd, room.getFloorColor(), room.getFloorShininess(), room.isFloorVisible(), ignoreFloorTransparency);
     // Ignore ceiling transparency for rooms without level for backward compatibility 
     boolean ignoreCeillingTransparency = room.getLevel() == null; 
-    updateRoomPartAppearance(((Shape3D)getChild(CEILING_PART)).getAppearance(), 
+    updateRoomPartAppearance(((Shape3D)getChild(RoomPart.CEILING.childIndex)).getAppearance(),
         room.getCeilingTexture(), waitTextureLoadingEnd, room.getCeilingColor(), room.getCeilingShininess(), room.isCeilingVisible(), ignoreCeillingTransparency);
   }
   
