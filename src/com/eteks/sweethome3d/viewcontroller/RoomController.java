@@ -378,13 +378,13 @@ public class RoomController implements Controller {
       WallSide firstWallSide = wallSides.get(0);
       
       // Search the common wall color among wall sides        
-      Integer wallSidesColor = firstWallSide.getSide() == WallSide.LEFT_SIDE
+      Integer wallSidesColor = firstWallSide.getSide() == Side.LEFT
           ? firstWallSide.getWall().getLeftSideColor()
           : firstWallSide.getWall().getRightSideColor();
       if (wallSidesColor != null) {
         for (int i = 1; i < wallSides.size(); i++) {
           WallSide wallSide = wallSides.get(i);
-          if (!wallSidesColor.equals(wallSide.getSide() == WallSide.LEFT_SIDE
+          if (!wallSidesColor.equals(wallSide.getSide() == Side.LEFT
                   ? wallSide.getWall().getLeftSideColor()
                   : wallSide.getWall().getRightSideColor())) {
             wallSidesColor = null;
@@ -395,13 +395,13 @@ public class RoomController implements Controller {
       setWallSidesColor(wallSidesColor);
       
       // Search the common wall texture among wall sides
-      HomeTexture wallSidesTexture = firstWallSide.getSide() == WallSide.LEFT_SIDE
+      HomeTexture wallSidesTexture = firstWallSide.getSide() == Side.LEFT
           ? firstWallSide.getWall().getLeftSideTexture()
           : firstWallSide.getWall().getRightSideTexture();
       if (wallSidesTexture != null) {
         for (int i = 1; i < wallSides.size(); i++) {
           WallSide wallSide = wallSides.get(i);
-          if (!wallSidesTexture.equals(wallSide.getSide() == WallSide.LEFT_SIDE
+          if (!wallSidesTexture.equals(wallSide.getSide() == Side.LEFT
                   ? wallSide.getWall().getLeftSideTexture()
                   : wallSide.getWall().getRightSideTexture())) {
             wallSidesTexture = null;
@@ -412,13 +412,13 @@ public class RoomController implements Controller {
       getWallSidesTextureController().setTexture(wallSidesTexture);
       
       // Search the common floor shininess among rooms
-      Float wallSidesShininess = firstWallSide.getSide() == WallSide.LEFT_SIDE
+      Float wallSidesShininess = firstWallSide.getSide() == Side.LEFT
           ? firstWallSide.getWall().getLeftSideShininess()
           : firstWallSide.getWall().getRightSideShininess();
       if (wallSidesShininess != null) {
         for (int i = 1; i < wallSides.size(); i++) {
           WallSide wallSide = wallSides.get(i);
-          if (!wallSidesShininess.equals(wallSide.getSide() == WallSide.LEFT_SIDE
+          if (!wallSidesShininess.equals(wallSide.getSide() == Side.LEFT
                   ? wallSide.getWall().getLeftSideShininess()
                   : wallSide.getWall().getRightSideShininess())) {
             wallSidesShininess = null;
@@ -455,11 +455,11 @@ public class RoomController implements Controller {
         for (Wall wall : this.home.getWalls()) {
           if (wall.isAtLevel(this.home.getSelectedLevel())) {
             float [][] wallPoints = wall.getPoints();
-            if (isRoomItersectingWallSide(wallPoints, WallSide.LEFT_SIDE, roomArea)) {
-              wallSides.add(new WallSide(wall, WallSide.LEFT_SIDE));
+            if (isRoomItersectingWallSide(wallPoints, Side.LEFT, roomArea)) {
+              wallSides.add(new WallSide(wall, Side.LEFT));
             }
-            if (isRoomItersectingWallSide(wallPoints, WallSide.RIGHT_SIDE, roomArea)) {
-              wallSides.add(new WallSide(wall, WallSide.RIGHT_SIDE));
+            if (isRoomItersectingWallSide(wallPoints, Side.RIGHT, roomArea)) {
+              wallSides.add(new WallSide(wall, Side.RIGHT));
             }
           }
         }
@@ -472,7 +472,7 @@ public class RoomController implements Controller {
    * Returns <code>true</code> if the wall points on the given <code>wallSide</code>
    * intersects room area.
    */
-  private boolean isRoomItersectingWallSide(float [][] wallPoints, int wallSide, Area roomArea) {
+  private boolean isRoomItersectingWallSide(float [][] wallPoints, Side wallSide, Area roomArea) {
     BasicStroke lineStroke = new BasicStroke(2);
     Shape wallSideShape = getWallSideShape(wallPoints, wallSide);
     Area wallSideTestArea = new Area(lineStroke.createStrokedShape(wallSideShape));
@@ -491,16 +491,16 @@ public class RoomController implements Controller {
   /**
    * Returns the shape of the side of the given <code>wall</code>. 
    */
-  private Shape getWallSideShape(float [][] wallPoints, int wallSide) {
+  private Shape getWallSideShape(float [][] wallPoints, Side wallSide) {
     if (wallPoints.length == 4) {
-      if (wallSide == WallSide.LEFT_SIDE) {
+      if (wallSide == Side.LEFT) {
         return new Line2D.Float(wallPoints [0][0], wallPoints [0][1], wallPoints [1][0], wallPoints [1][1]);
       } else {
         return new Line2D.Float(wallPoints [2][0], wallPoints [2][1], wallPoints [3][0], wallPoints [3][1]);
       }
     } else {
       float [][] wallSidePoints = new float [wallPoints.length / 2][];
-      System.arraycopy(wallPoints, wallSide == WallSide.LEFT_SIDE ? 0 : wallSidePoints.length, 
+      System.arraycopy(wallPoints, wallSide == Side.LEFT ? 0 : wallSidePoints.length,
           wallSidePoints, 0, wallSidePoints.length);
       return getPath(wallSidePoints, false);
     }
@@ -1234,7 +1234,7 @@ public class RoomController implements Controller {
     for (ModifiedWallSide modifiedWallSide : modifiedWallSides) {
       WallSide wallSide = modifiedWallSide.getWallSide();
       if (wallSidesColor != null) {
-        if (wallSide.getSide() == WallSide.LEFT_SIDE) {
+        if (wallSide.getSide() == Side.LEFT) {
           wallSide.getWall().setLeftSideColor(wallSidesColor);
         } else {
           wallSide.getWall().setRightSideColor(wallSidesColor);
@@ -1242,7 +1242,7 @@ public class RoomController implements Controller {
       }
       
       if (wallSidesTexture != null || wallSidesColor != null) {
-        if (wallSide.getSide() == WallSide.LEFT_SIDE) {
+        if (wallSide.getSide() == Side.LEFT) {
           wallSide.getWall().setLeftSideTexture(wallSidesTexture);
         } else {
           wallSide.getWall().setRightSideTexture(wallSidesTexture);
@@ -1250,7 +1250,7 @@ public class RoomController implements Controller {
       }
 
       if (wallSidesShininess != null) {
-        if (wallSide.getSide() == WallSide.LEFT_SIDE) {
+        if (wallSide.getSide() == Side.LEFT) {
           wallSide.getWall().setLeftSideShininess(wallSidesShininess);
         } else {
           wallSide.getWall().setRightSideShininess(wallSidesShininess);
@@ -1330,21 +1330,20 @@ public class RoomController implements Controller {
     }    
   }
 
+  private enum Side { LEFT, RIGHT }
+
   /**
    * A wall side.  
    */
   private class WallSide {
-    public static final int LEFT_SIDE = 0;
-    public static final int RIGHT_SIDE = 1;
-    
     private Wall          wall;
-    private int           side;
+    private final Side    side;
     private final Wall    wallAtStart;
     private final Wall    wallAtEnd;
     private final boolean joinedAtEndOfWallAtStart;
     private final boolean joinedAtStartOfWallAtEnd;
     
-    public WallSide(Wall wall, int side) {
+    public WallSide(Wall wall, Side side) {
       this.wall = wall;
       this.side = side;
       this.wallAtStart = wall.getWallAtStart();
@@ -1361,7 +1360,7 @@ public class RoomController implements Controller {
       return this.wall;
     }
     
-    public int getSide() {
+    public Side getSide() {
       return this.side;
     }
     
@@ -1439,7 +1438,7 @@ public class RoomController implements Controller {
 
     public ModifiedWallSide(WallSide wallSide) {
       this.wallSide = wallSide;
-      if (wallSide.getSide() == WallSide.LEFT_SIDE) {
+      if (wallSide.getSide() == Side.LEFT) {
         this.wallColor = wallSide.getWall().getLeftSideColor();
         this.wallTexture = wallSide.getWall().getLeftSideTexture();
         this.wallShininess = wallSide.getWall().getLeftSideShininess();
@@ -1455,7 +1454,7 @@ public class RoomController implements Controller {
     }
     
     public void reset() {
-      if (this.wallSide.getSide() == WallSide.LEFT_SIDE) {
+      if (this.wallSide.getSide() == Side.LEFT) {
         this.wallSide.getWall().setLeftSideColor(this.wallColor);
         this.wallSide.getWall().setLeftSideTexture(this.wallTexture);
         this.wallSide.getWall().setLeftSideShininess(this.wallShininess);
