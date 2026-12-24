@@ -716,10 +716,10 @@ public class FurnitureController implements Controller {
     alignSelectedFurniture(new AlignmentAction() {
         public void alignFurniture(AlignedPieceOfFurniture [] alignedFurniture, 
                                    HomePieceOfFurniture leadPiece) {
-          float minYLeadPiece = getMinY(leadPiece);
+          float minYLeadPiece = leadPiece.getMinY();
           for (AlignedPieceOfFurniture alignedPiece : alignedFurniture) {
             HomePieceOfFurniture piece = alignedPiece.getPieceOfFurniture();
-            float minY = getMinY(piece);
+            float minY = piece.getMinY();
             piece.setY(piece.getY() + minYLeadPiece - minY);
           }
         }
@@ -733,10 +733,10 @@ public class FurnitureController implements Controller {
     alignSelectedFurniture(new AlignmentAction() {
         public void alignFurniture(AlignedPieceOfFurniture [] alignedFurniture, 
                                    HomePieceOfFurniture leadPiece) {
-          float maxYLeadPiece = getMaxY(leadPiece);
+          float maxYLeadPiece = leadPiece.getMaxY();
           for (AlignedPieceOfFurniture alignedPiece : alignedFurniture) {
             HomePieceOfFurniture piece = alignedPiece.getPieceOfFurniture();
-            float maxY = getMaxY(piece);
+            float maxY = piece.getMaxY();
             piece.setY(piece.getY() + maxYLeadPiece - maxY);
           }
         }
@@ -750,10 +750,10 @@ public class FurnitureController implements Controller {
     alignSelectedFurniture(new AlignmentAction() {
         public void alignFurniture(AlignedPieceOfFurniture [] alignedFurniture, 
                                    HomePieceOfFurniture leadPiece) {
-          float minXLeadPiece = getMinX(leadPiece);
+          float minXLeadPiece = leadPiece.getMinX();
           for (AlignedPieceOfFurniture alignedPiece : alignedFurniture) {
             HomePieceOfFurniture piece = alignedPiece.getPieceOfFurniture();
-            float minX = getMinX(piece);
+            float minX = piece.getMinX();
             piece.setX(piece.getX() + minXLeadPiece - minX);
           }
         }
@@ -767,10 +767,10 @@ public class FurnitureController implements Controller {
     alignSelectedFurniture(new AlignmentAction() {
         public void alignFurniture(AlignedPieceOfFurniture [] alignedFurniture, 
                                    HomePieceOfFurniture leadPiece) {
-          float maxXLeadPiece = getMaxX(leadPiece);
+          float maxXLeadPiece = leadPiece.getMaxX();
           for (AlignedPieceOfFurniture alignedPiece : alignedFurniture) {
             HomePieceOfFurniture piece = alignedPiece.getPieceOfFurniture();
-            float maxX = getMaxX(piece);
+            float maxX = piece.getMaxX();
             piece.setX(piece.getX() + maxXLeadPiece - maxX);
           }
         }
@@ -1018,54 +1018,6 @@ public class FurnitureController implements Controller {
     }
   }
   
-  /**
-   * Returns the minimum abscissa of the vertices of <code>piece</code>.  
-   */
-  private float getMinX(HomePieceOfFurniture piece) {
-    float [][] points = piece.getPoints();
-    float minX = Float.POSITIVE_INFINITY;
-    for (float [] point : points) {
-      minX = Math.min(minX, point [0]);
-    } 
-    return minX;
-  }
-
-  /**
-   * Returns the maximum abcissa of the vertices of <code>piece</code>.  
-   */
-  private float getMaxX(HomePieceOfFurniture piece) {
-    float [][] points = piece.getPoints();
-    float maxX = Float.NEGATIVE_INFINITY;
-    for (float [] point : points) {
-      maxX = Math.max(maxX, point [0]);
-    } 
-    return maxX;
-  }
-
-  /**
-   * Returns the minimum ordinate of the vertices of <code>piece</code>.  
-   */
-  private float getMinY(HomePieceOfFurniture piece) {
-    float [][] points = piece.getPoints();
-    float minY = Float.POSITIVE_INFINITY;
-    for (float [] point : points) {
-      minY = Math.min(minY, point [1]);
-    } 
-    return minY;
-  }
-
-  /**
-   * Returns the maximum ordinate of the vertices of <code>piece</code>.  
-   */
-  private float getMaxY(HomePieceOfFurniture piece) {
-    float [][] points = piece.getPoints();
-    float maxY = Float.NEGATIVE_INFINITY;
-    for (float [] point : points) {
-      maxY = Math.max(maxY, point [1]);
-    } 
-    return maxY;
-  }
-
   /**
    * Controls the distribution of the selected furniture along horizontal axis.
    */

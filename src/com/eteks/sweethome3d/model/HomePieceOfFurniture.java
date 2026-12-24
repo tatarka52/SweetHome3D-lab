@@ -1015,6 +1015,54 @@ public class HomePieceOfFurniture implements PieceOfFurniture, Serializable, Sel
   }
   
   /**
+   * Returns the minimum abscissa of the vertices of this piece.
+   */
+  public float getMinX() {
+    float [][] points = getPoints();
+    float minX = Float.POSITIVE_INFINITY;
+    for (float [] point : points) {
+      minX = Math.min(minX, point [0]);
+    }
+    return minX;
+  }
+
+  /**
+   * Returns the maximum abscissa of the vertices of this piece.
+   */
+  public float getMaxX() {
+    float [][] points = getPoints();
+    float maxX = Float.NEGATIVE_INFINITY;
+    for (float [] point : points) {
+      maxX = Math.max(maxX, point [0]);
+    }
+    return maxX;
+  }
+
+  /**
+   * Returns the minimum ordinate of the vertices of this piece.
+   */
+  public float getMinY() {
+    float [][] points = getPoints();
+    float minY = Float.POSITIVE_INFINITY;
+    for (float [] point : points) {
+      minY = Math.min(minY, point [1]);
+    }
+    return minY;
+  }
+
+  /**
+   * Returns the maximum ordinate of the vertices of this piece.
+   */
+  public float getMaxY() {
+    float [][] points = getPoints();
+    float maxY = Float.NEGATIVE_INFINITY;
+    for (float [] point : points) {
+      maxY = Math.max(maxY, point [1]);
+    }
+    return maxY;
+  }
+
+  /**
    * Returns <code>true</code> if this piece intersects
    * with the horizontal rectangle which opposite corners are at points
    * (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
