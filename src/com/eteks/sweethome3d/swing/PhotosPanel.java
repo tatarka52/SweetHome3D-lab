@@ -101,6 +101,22 @@ import com.eteks.sweethome3d.viewcontroller.View;
  * @author Emmanuel Puybaret
  */
 public class PhotosPanel extends JPanel implements DialogView {
+  private enum PhotoFormat {
+    PNG("PNG", null),
+    JPEG_30("JPEG", 0.3f),
+    JPEG_50("JPEG", 0.5f),
+    JPEG_70("JPEG", 0.7f),
+    JPEG_90("JPEG", 0.9f);
+
+    private final String format;
+    private final Float compressionQuality;
+
+    PhotoFormat(String format, Float compressionQuality) {
+      this.format = format;
+      this.compressionQuality = compressionQuality;
+    }
+  }
+
   private enum ActionType {START_PHOTOS_CREATION, STOP_PHOTOS_CREATION, CLOSE}
 
   private static final String PHOTOS_DIALOG_X_VISUAL_PROPERTY = "com.eteks.sweethome3d.swing.PhotosPanel.PhotoDialogX";
@@ -274,42 +290,38 @@ public class PhotosPanel extends JPanel implements DialogView {
 
     // Create file format label and combo box bound to FILE_FORMAT / FILE_COMPRESSION_QUALITY controller properties
     this.fileFormatLabel = new JLabel();
-    this.fileFormatComboBox = new JComboBox(new Object [] {"PNG", "JPEG 0.3", "JPEG 0.5", "JPEG 0.7", "JPEG 0.9"});
+    this.fileFormatComboBox = new JComboBox(PhotoFormat.values());
     this.fileFormatComboBox.setRenderer(new DefaultListCellRenderer() {
         @Override
         public Component getListCellRendererComponent(JList list, Object value, 
                                                       int index, boolean isSelected, boolean cellHasFocus) {
-          String string = (String)value;
-          String displayedValue = "";
-          if ("PNG".equals(string)) {
-            displayedValue = preferences.getLocalizedString(
-                PhotosPanel.class, "fileFormatComboBox.png.text");
-          } else if (((String)string).startsWith("JPEG")) {
-            float compressionQuality = Float.parseFloat(string.substring(string.lastIndexOf(' ') + 1));
-            displayedValue = preferences.getLocalizedString(
-                PhotosPanel.class, "fileFormatComboBox.jpeg.text", Math.round(compressionQuality * 100));
-          }
+          PhotoFormat option = (PhotoFormat)value;
+          String displayedValue = option == PhotoFormat.PNG
+              ? preferences.getLocalizedString(PhotosPanel.class, "fileFormatComboBox.png.text")
+              : preferences.getLocalizedString(PhotosPanel.class, "fileFormatComboBox.jpeg.text",
+                    Math.round(option.compressionQuality * 100));
           return super.getListCellRendererComponent(list, displayedValue, index, isSelected,
               cellHasFocus);
         }
       });
     ItemListener fileFormatItemListener = new ItemListener() {
         public void itemStateChanged(ItemEvent ev) {
-          String value = (String)fileFormatComboBox.getSelectedItem();
-          if (value.startsWith("JPEG")) {
-            controller.setFileFormat("JPEG");
-            controller.setFileCompressionQuality(new Float(value.substring(value.lastIndexOf(' ') + 1)));
-          } else {
-            controller.setFileFormat("PNG");
-            controller.setFileCompressionQuality(null);
-          }
+          PhotoFormat option = (PhotoFormat)fileFormatComboBox.getSelectedItem();
+          controller.setFileFormat(option.format);
+          controller.setFileCompressionQuality(option.compressionQuality);
         }
       };
     this.fileFormatComboBox.addItemListener(fileFormatItemListener);
     PropertyChangeListener fileFormatChangeListener = new PropertyChangeListener() {
         public void propertyChange(PropertyChangeEvent ev) {
-          fileFormatComboBox.setSelectedItem(controller.getFileFormat() 
-              + (controller.getFileCompressionQuality() != null  ? " " + controller.getFileCompressionQuality()  : ""));
+          Float quality = controller.getFileCompressionQuality();
+          for (PhotoFormat option : PhotoFormat.values()) {
+            if (option.format.equals(controller.getFileFormat())
+                && (quality == null ? option.compressionQuality == null : quality.equals(option.compressionQuality))) {
+              fileFormatComboBox.setSelectedItem(option);
+              break;
+            }
+          }
         }
       };
     controller.addPropertyChangeListener(PhotosController.Property.FILE_FORMAT, fileFormatChangeListener);
