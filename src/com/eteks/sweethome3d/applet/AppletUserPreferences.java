@@ -44,6 +44,7 @@ import java.util.concurrent.Executors;
 import com.eteks.sweethome3d.io.DefaultFurnitureCatalog;
 import com.eteks.sweethome3d.io.DefaultTexturesCatalog;
 import com.eteks.sweethome3d.io.DefaultUserPreferences;
+import com.eteks.sweethome3d.io.RecentHomesStorage;
 import com.eteks.sweethome3d.model.CatalogPieceOfFurniture;
 import com.eteks.sweethome3d.model.CatalogTexture;
 import com.eteks.sweethome3d.model.FurnitureCatalog;
@@ -77,7 +78,6 @@ public class AppletUserPreferences extends UserPreferences {
   private static final String NEW_WALL_HEIGHT                           = "newHomeWallHeight";
   private static final String NEW_WALL_THICKNESS                        = "newWallThickness";
   private static final String NEW_FLOOR_THICKNESS                       = "newFloorThickness";
-  private static final String RECENT_HOMES                              = "recentHomes#";
   private static final String IGNORED_ACTION_TIP                        = "ignoredActionTip#";
 
   private final URL []  pluginFurnitureCatalogURLs;
@@ -260,14 +260,7 @@ public class AppletUserPreferences extends UserPreferences {
     setCurrency(defaultPreferences.getCurrency());    
     setRecentColors(new ArrayList<Integer>());
     // Read recent homes list
-    List<String> recentHomes = new ArrayList<String>();
-    for (int i = 1; i <= getRecentHomesMaxCount(); i++) {
-      String recentHome = properties.getProperty(RECENT_HOMES + i, null);
-      if (recentHome != null) {
-        recentHomes.add(recentHome);
-      }
-    }
-    setRecentHomes(recentHomes);
+    setRecentHomes(RecentHomesStorage.read(properties, getRecentHomesMaxCount()));
     // Read ignored action tips
     for (int i = 1; ; i++) {
       String ignoredActionTip = properties.getProperty(IGNORED_ACTION_TIP + i, "");
@@ -369,12 +362,9 @@ public class AppletUserPreferences extends UserPreferences {
     properties.setProperty(NEW_WALL_HEIGHT, String.valueOf(getNewWallHeight()));
     properties.setProperty(NEW_FLOOR_THICKNESS, String.valueOf(getNewFloorThickness()));   
     // Write recent homes list
-    int i = 1;
-    for (Iterator<String> it = getRecentHomes().iterator(); it.hasNext() && i <= getRecentHomesMaxCount(); i ++) {
-      properties.setProperty(RECENT_HOMES + i, it.next());
-    }
+    RecentHomesStorage.write(properties, getRecentHomes(), getRecentHomesMaxCount());
     // Write ignored action tips
-    i = 1;
+    int i = 1;
     for (Iterator<Map.Entry<String, Boolean>> it = this.ignoredActionTips.entrySet().iterator();
          it.hasNext(); ) {
       Entry<String, Boolean> ignoredActionTipEntry = it.next();

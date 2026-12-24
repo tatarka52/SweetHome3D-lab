@@ -104,7 +104,6 @@ public class FileUserPreferences extends UserPreferences {
   private static final String AUTO_COMPLETION_PROPERTY                  = "autoCompletionProperty#";
   private static final String AUTO_COMPLETION_STRINGS                   = "autoCompletionStrings#";
   private static final String RECENT_COLORS                             = "recentColors";
-  private static final String RECENT_HOMES                              = "recentHomes#";
   private static final String IGNORED_ACTION_TIP                        = "ignoredActionTip#";  
 
   private static final String FURNITURE_NAME                            = "furnitureName#";
@@ -319,14 +318,7 @@ public class FileUserPreferences extends UserPreferences {
     }
     setRecentColors(recentColorsList);
     // Read recent homes list
-    List<String> recentHomes = new ArrayList<String>();
-    for (int i = 1; i <= getRecentHomesMaxCount(); i++) {
-      String recentHome = preferences.get(RECENT_HOMES + i, null);
-      if (recentHome != null) {
-        recentHomes.add(recentHome);
-      }
-    }
-    setRecentHomes(recentHomes);
+    setRecentHomes(RecentHomesStorage.read(preferences, getRecentHomesMaxCount()));
     // Read ignored action tips
     for (int i = 1; ; i++) {
       String ignoredActionTip = preferences.get(IGNORED_ACTION_TIP + i, "");
@@ -765,14 +757,7 @@ public class FileUserPreferences extends UserPreferences {
     }
     preferences.putInt(AUTO_SAVE_DELAY_FOR_RECOVERY, getAutoSaveDelayForRecovery());
     // Write recent homes list
-    int i = 1;
-    for (Iterator<String> it = getRecentHomes().iterator(); it.hasNext() && i <= getRecentHomesMaxCount(); i ++) {
-      preferences.put(RECENT_HOMES + i, it.next());
-    }
-    // Remove obsolete keys
-    for ( ; i <= getRecentHomesMaxCount(); i++) {
-      preferences.remove(RECENT_HOMES + i);
-    }
+    RecentHomesStorage.write(preferences, getRecentHomes(), getRecentHomesMaxCount());
     // Write recent colors
     StringBuilder recentColors = new StringBuilder();
     Iterator<Integer> itColor = getRecentColors().iterator();
@@ -784,7 +769,7 @@ public class FileUserPreferences extends UserPreferences {
     }
     preferences.put(RECENT_COLORS, recentColors.toString());
     // Write ignored action tips
-    i = 1;
+    int i = 1;
     for (Iterator<Map.Entry<String, Boolean>> it = this.ignoredActionTips.entrySet().iterator();
          it.hasNext(); ) {
       Entry<String, Boolean> ignoredActionTipEntry = it.next();
