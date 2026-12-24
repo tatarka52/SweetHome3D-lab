@@ -41,6 +41,7 @@ import com.eteks.sweethome3d.model.HomeLight;
 import com.eteks.sweethome3d.model.HomeMaterial;
 import com.eteks.sweethome3d.model.HomePieceOfFurniture;
 import com.eteks.sweethome3d.model.HomeTexture;
+import com.eteks.sweethome3d.model.ModelSize;
 import com.eteks.sweethome3d.model.Selectable;
 import com.eteks.sweethome3d.model.UserPreferences;
 
@@ -175,7 +176,7 @@ public class HomeFurnitureController implements Controller {
           public void propertyChange(PropertyChangeEvent ev) {
             // Update model content size in materials controller
             if (getWidth() != null && getDepth() != null && getHeight() != null) {
-              modelMaterialsController.setModelSize(getWidth(), getDepth(), getHeight());
+              modelMaterialsController.setModelSize(new ModelSize(getWidth(), getDepth(), getHeight()));
             }
           }
         };

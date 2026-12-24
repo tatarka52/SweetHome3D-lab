@@ -90,6 +90,7 @@ import com.eteks.sweethome3d.model.CatalogPieceOfFurniture;
 import com.eteks.sweethome3d.model.Content;
 import com.eteks.sweethome3d.model.HomeMaterial;
 import com.eteks.sweethome3d.model.HomePieceOfFurniture;
+import com.eteks.sweethome3d.model.ModelSize;
 import com.eteks.sweethome3d.tools.OperatingSystem;
 import com.eteks.sweethome3d.tools.TemporaryURLContent;
 import com.sun.j3d.exp.swing.JCanvas3D;
@@ -680,6 +681,13 @@ public class ModelPreviewComponent extends JComponent {
     }
   }
   
+  /**
+   * Updates the rotation and the size of the 3D model displayed by this component.
+   */
+  protected void setModelRotationAndSize(float [][] modelRotation, ModelSize modelSize) {
+    setModelRotationAndSize(modelRotation, modelSize.getWidth(), modelSize.getDepth(), modelSize.getHeight());
+  }
+
   /**
    * Updates the rotation and the size of the 3D model displayed by this component. 
    */

@@ -148,7 +148,7 @@ public class ModelMaterialsComponent extends JButton implements View {
             final MaterialsListModel materialsListModel = (MaterialsListModel)materialsList.getModel();
             previewComponent.setModel(controller.getModel());
             previewComponent.setModelRotationAndSize(controller.getModelRotation(),
-                controller.getModelWidth(), controller.getModelDepth(), controller.getModelHeight());
+                controller.getModelSize());
             previewComponent.setBackFaceShown(controller.isBackFaceShown());
             previewComponent.setModelMaterials(materialsListModel.getMaterials());
             materialsListModel.addListDataListener(new ListDataListener() {

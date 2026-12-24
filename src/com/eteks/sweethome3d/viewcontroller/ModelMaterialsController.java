@@ -25,6 +25,7 @@ import java.util.Arrays;
 
 import com.eteks.sweethome3d.model.Content;
 import com.eteks.sweethome3d.model.HomeMaterial;
+import com.eteks.sweethome3d.model.ModelSize;
 import com.eteks.sweethome3d.model.UserPreferences;
 
 /**
@@ -45,9 +46,7 @@ public class ModelMaterialsController implements Controller {
   private TextureChoiceController     textureController;
 
   private Content                     model;
-  private float                       modelWidth;
-  private float                       modelDepth;
-  private float                       modelHeight;
+  private ModelSize                   modelSize = new ModelSize(0, 0, 0);
   private float [][]                  modelRotation;
   private boolean                     backFaceShown;
   private HomeMaterial []             materials;
@@ -124,31 +123,36 @@ public class ModelMaterialsController implements Controller {
   /**
    * Sets the size of the 3D model used to preview materials change.
    */
-  void setModelSize(float width, float depth, float height) {
-    this.modelWidth = width;
-    this.modelDepth = depth;
-    this.modelHeight = height;
+  void setModelSize(ModelSize modelSize) {
+    this.modelSize = modelSize;
+  }
+
+  /**
+   * Returns the size of the 3D model used to preview materials change.
+   */
+  public ModelSize getModelSize() {
+    return this.modelSize;
   }
   
   /**
    * Returns the width of the 3D model used to preview materials change.
    */
   public float getModelWidth() {
-    return this.modelWidth;
+    return this.modelSize.getWidth();
   }
   
   /**
    * Returns the depth of the 3D model used to preview materials change.
    */
   public float getModelDepth() {
-    return this.modelDepth;
+    return this.modelSize.getDepth();
   }
   
   /**
    * Returns the height of the 3D model used to preview materials change.
    */
   public float getModelHeight() {
-    return this.modelHeight;
+    return this.modelSize.getHeight();
   }
   
   /**
