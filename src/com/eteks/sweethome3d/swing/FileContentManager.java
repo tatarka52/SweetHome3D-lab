@@ -62,6 +62,7 @@ import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
+import com.eteks.sweethome3d.j3d.ModelFormat;
 import com.eteks.sweethome3d.model.Content;
 import com.eteks.sweethome3d.model.RecorderException;
 import com.eteks.sweethome3d.model.UserPreferences;
@@ -75,81 +76,46 @@ import com.eteks.sweethome3d.viewcontroller.View;
  * @author Emmanuel Puybaret
  */
 public class FileContentManager implements ContentManager {
-  private static final String OBJ_EXTENSION = ".obj";
-  /**
-   * Supported OBJ filter.
-   */
-  private static final FileFilter [] OBJ_FILTER = {
-      new FileFilter() {
-        @Override
-        public boolean accept(File file) {
-          // Accept directories and .obj files
-          return file.isDirectory()
-              || file.getName().toLowerCase().endsWith(OBJ_EXTENSION);
-        }
-        
-        @Override
-        public String getDescription() {
-          return "OBJ - Wavefront";
-        }
-      }};
-  /**
-   * Supported 3D model file filters.
-   */
-  private static final FileFilter [] MODEL_FILTERS = {
-     OBJ_FILTER [0],
-     new FileFilter() {
-       @Override
-       public boolean accept(File file) {
-         // Accept directories and LWS files
-         return file.isDirectory()
-                || file.getName().toLowerCase().endsWith(".lws");
-       }
-   
-       @Override
-       public String getDescription() {
-         return "LWS - LightWave Scene";
-       }
-     },
-     new FileFilter() {
-       @Override
-       public boolean accept(File file) {
-         // Accept directories and 3DS files
-         return file.isDirectory()
-                || file.getName().toLowerCase().endsWith(".3ds");
-       }
-   
-       @Override
-       public String getDescription() {
-         return "3DS - 3D Studio";
-       }
-     },
-     new FileFilter() {
-       @Override
-       public boolean accept(File file) {
-         // Accept directories and 3DS files
-         return file.isDirectory()
-                || file.getName().toLowerCase().endsWith(".dae");
-       }
-   
-       @Override
-       public String getDescription() {
-         return "DAE - Collada";
-       }
-     },
-     new FileFilter() {
-       @Override
-       public boolean accept(File file) {
-         // Accept directories and ZIP files
-         return file.isDirectory()
-                || file.getName().toLowerCase().endsWith(".zip");
-       }
-   
-       @Override
-       public String getDescription() {
-         return "ZIP";
-       }
-     }};
+  private static final String OBJ_EXTENSION = ModelFormat.OBJ.getExtension();
+  private static final FileFilter [] OBJ_FILTER = {createModelFilter(ModelFormat.OBJ)};
+  private static final FileFilter [] MODEL_FILTERS = createModelFilters();
+
+  private static FileFilter createModelFilter(final ModelFormat format) {
+    return new FileFilter() {
+      @Override
+      public boolean accept(File file) {
+        return file.isDirectory()
+            || file.getName().toLowerCase().endsWith(format.getExtension());
+      }
+
+      @Override
+      public String getDescription() {
+        return format.getDescription();
+      }
+    };
+  }
+
+  private static FileFilter [] createModelFilters() {
+    ModelFormat [] formats = ModelFormat.values();
+    FileFilter [] filters = new FileFilter[formats.length + 1];
+    for (int i = 0; i < formats.length; i++) {
+      filters[i] = formats[i] == ModelFormat.OBJ ? OBJ_FILTER[0] : createModelFilter(formats[i]);
+    }
+    // ZIP is a container for model files, not a model loader.
+    filters[formats.length] = new FileFilter() {
+      @Override
+      public boolean accept(File file) {
+        return file.isDirectory() || file.getName().toLowerCase().endsWith(".zip");
+      }
+
+      @Override
+      public String getDescription() {
+        return "ZIP";
+      }
+    };
+    return filters;
+  }
+
   private static final String PNG_EXTENSION = ".png";
   /**
    * Supported PNG filter.
