@@ -93,6 +93,7 @@ import com.eteks.sweethome3d.model.Home;
 import com.eteks.sweethome3d.model.Selectable;
 import com.eteks.sweethome3d.model.UserPreferences;
 import com.eteks.sweethome3d.tools.OperatingSystem;
+import com.eteks.sweethome3d.viewcontroller.AbstractPhotoController.PhotoRenderingQuality;
 import com.eteks.sweethome3d.viewcontroller.AbstractPhotoController;
 import com.eteks.sweethome3d.viewcontroller.ContentManager;
 import com.eteks.sweethome3d.viewcontroller.DialogView;
@@ -576,7 +577,7 @@ public class PhotoPanel extends JPanel implements DialogView {
   private void updateAdvancedComponents() {
     Component root = SwingUtilities.getRoot(this);
     if (root != null) {
-      boolean highQuality = controller.getQuality() >= 2;
+      boolean highQuality = controller.getRenderingQuality().usesPhotoRenderer();
       boolean advancedComponentsVisible = this.advancedComponentsSeparator.isVisible();
       if (advancedComponentsVisible != highQuality) {
         setAdvancedComponentsVisible(highQuality);
@@ -738,13 +739,13 @@ public class PhotoPanel extends JPanel implements DialogView {
     this.photoCreationStartTime = System.currentTimeMillis();
     BufferedImage image = null;
     try {
-      int quality = this.controller.getQuality();
+      PhotoRenderingQuality quality = this.controller.getRenderingQuality();
       int imageWidth = this.controller.getWidth();
       int imageHeight = this.controller.getHeight();
-      if (quality >= 2) {
+      if (quality.usesPhotoRenderer()) {
         // Use photo renderer
         PhotoRenderer photoRenderer = new PhotoRenderer(home, 
-            quality == 2 
+            quality == PhotoRenderingQuality.RENDER_LOW
                 ? PhotoRenderer.Quality.LOW 
                 : PhotoRenderer.Quality.HIGH);
         int bestImageHeight;
@@ -769,7 +770,7 @@ public class PhotoPanel extends JPanel implements DialogView {
         }
       } else {
         // Compute 3D view offscreen image
-        HomeComponent3D homeComponent3D = new HomeComponent3D(home, this.preferences, quality == 1);
+        HomeComponent3D homeComponent3D = new HomeComponent3D(home, this.preferences, quality == PhotoRenderingQuality.VIEW_WITH_SHADOWS);
         image = homeComponent3D.getOffScreenImage(imageWidth, imageHeight);
       }
     } catch (OutOfMemoryError ex) {

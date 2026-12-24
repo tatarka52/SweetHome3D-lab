@@ -91,6 +91,7 @@ import com.eteks.sweethome3d.model.Home;
 import com.eteks.sweethome3d.model.Selectable;
 import com.eteks.sweethome3d.model.UserPreferences;
 import com.eteks.sweethome3d.tools.OperatingSystem;
+import com.eteks.sweethome3d.viewcontroller.AbstractPhotoController.PhotoRenderingQuality;
 import com.eteks.sweethome3d.viewcontroller.ContentManager;
 import com.eteks.sweethome3d.viewcontroller.DialogView;
 import com.eteks.sweethome3d.viewcontroller.PhotosController;
@@ -635,15 +636,15 @@ public class PhotosPanel extends JPanel implements DialogView {
     try {
       int photoIndex = 0;
       for (Map.Entry<Camera, File> cameraEntry : cameraFiles.entrySet()) {
-        int quality = this.controller.getQuality();
+        PhotoRenderingQuality quality = this.controller.getRenderingQuality();
         int imageWidth = this.controller.getWidth();
         int imageHeight = this.controller.getHeight();
         Camera camera = cameraEntry.getKey();
         home.setCamera(camera);
-        if (quality >= 2) {
+        if (quality.usesPhotoRenderer()) {
           // Use photo renderer
           PhotoRenderer photoRenderer = new PhotoRenderer(home, 
-            quality == 2 
+            quality == PhotoRenderingQuality.RENDER_LOW
                 ? PhotoRenderer.Quality.LOW 
                 : PhotoRenderer.Quality.HIGH);
           int bestImageHeight;
@@ -663,7 +664,7 @@ public class PhotosPanel extends JPanel implements DialogView {
           }
         } else {
           // Compute 3D view offscreen image
-          HomeComponent3D homeComponent3D = new HomeComponent3D(home, this.preferences, quality == 1);
+          HomeComponent3D homeComponent3D = new HomeComponent3D(home, this.preferences, quality == PhotoRenderingQuality.VIEW_WITH_SHADOWS);
           updateProgressBar(photoIndex++, cameraFiles.size());
           image = homeComponent3D.getOffScreenImage(imageWidth, imageHeight);
           this.photoComponent.setImage(image);

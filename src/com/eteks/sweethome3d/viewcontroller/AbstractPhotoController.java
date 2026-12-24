@@ -228,6 +228,33 @@ public abstract class AbstractPhotoController implements Controller {
     return this.height;
   }
 
+  public enum PhotoRenderingQuality {
+    VIEW(0), VIEW_WITH_SHADOWS(1), RENDER_LOW(2), RENDER_HIGH(3);
+
+    private final int code;
+
+    PhotoRenderingQuality(int code) {
+      this.code = code;
+    }
+
+    public boolean usesPhotoRenderer() {
+      return this == RENDER_LOW || this == RENDER_HIGH;
+    }
+
+    static PhotoRenderingQuality fromCode(int code) {
+      for (PhotoRenderingQuality quality : values()) {
+        if (quality.code == code) {
+          return quality;
+        }
+      }
+      return code < 0 ? VIEW : RENDER_HIGH;
+    }
+  }
+
+  public PhotoRenderingQuality getRenderingQuality() {
+    return PhotoRenderingQuality.fromCode(getQuality());
+  }
+
   /**
    * Sets the rendering quality of the photo.
    */
@@ -251,7 +278,7 @@ public abstract class AbstractPhotoController implements Controller {
    * Returns the maximum value for quality.
    */
   public int getQualityLevelCount() {
-    return 4;
+    return PhotoRenderingQuality.values().length;
   }
   
   /**
