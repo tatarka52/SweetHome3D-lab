@@ -2108,11 +2108,7 @@ public class HomeController implements Controller {
     BackgroundImage backgroundImage = this.home.getSelectedLevel() != null
         ? this.home.getSelectedLevel().getBackgroundImage()
         : this.home.getBackgroundImage();
-    backgroundImage = new BackgroundImage(backgroundImage.getImage(),
-        backgroundImage.getScaleDistance(), 
-        backgroundImage.getScaleDistanceXStart(), backgroundImage.getScaleDistanceYStart(), 
-        backgroundImage.getScaleDistanceXEnd(), backgroundImage.getScaleDistanceYEnd(),
-        backgroundImage.getXOrigin(), backgroundImage.getYOrigin(), !backgroundImage.isVisible());
+    backgroundImage = backgroundImage.withVisibility(!backgroundImage.isVisible());
     if (this.home.getSelectedLevel() != null) {
       this.home.getSelectedLevel().setBackgroundImage(backgroundImage);
     } else {

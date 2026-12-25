@@ -161,4 +161,15 @@ public class BackgroundImage implements Serializable {
   public boolean isVisible() {
     return !this.invisible;
   }
+
+  /**
+   * Returns a copy of this background image with the given visibility.
+   */
+  public BackgroundImage withVisibility(boolean visible) {
+    return new BackgroundImage(getImage(), getScaleDistance(),
+        getScaleDistanceXStart(), getScaleDistanceYStart(),
+        getScaleDistanceXEnd(), getScaleDistanceYEnd(),
+        getXOrigin(), getYOrigin(), visible);
+  }
+
 }
