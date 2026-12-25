@@ -1987,9 +1987,9 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
         private void updatePieceOfFurnitureGeometry(HomePieceOfFurniture piece) {
           updateObjects(Arrays.asList(new HomePieceOfFurniture [] {piece}));
           // If piece is or contains a door or a window, update walls that intersect with piece
-          if (containsDoorsAndWindows(piece)) {
+          if (piece.containsDoorsAndWindows()) {
             updateObjects(home.getWalls());
-          } else if (containsStaircases(piece)) {
+          } else if (piece.containsStaircases()) {
             updateObjects(home.getRooms());
           }
           if (piece.getLevel() != null && piece.getLevel().getElevation() < 0) {
@@ -2014,9 +2014,9 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
               break;
           }
           // If piece is or contains a door or a window, update walls that intersect with piece
-          if (containsDoorsAndWindows(piece)) {
+          if (piece.containsDoorsAndWindows()) {
             updateObjects(home.getWalls());
-          } else if (containsStaircases(piece)) {
+          } else if (piece.containsStaircases()) {
             updateObjects(home.getRooms());
           }
           groundChangeListener.propertyChange(null);
@@ -2026,39 +2026,6 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
     this.home.addFurnitureListener(this.furnitureListener);
   }
 
-  /**
-   * Returns <code>true</code> if the given <code>piece</code> is or contains a door or window.  
-   */
-  private boolean containsDoorsAndWindows(HomePieceOfFurniture piece) {
-    if (piece instanceof HomeFurnitureGroup) {
-      for (HomePieceOfFurniture groupPiece : ((HomeFurnitureGroup)piece).getFurniture()) {
-        if (containsDoorsAndWindows(groupPiece)) {
-          return true;
-        }
-      }
-      return false;
-    } else {
-      return piece.isDoorOrWindow();
-    }
-  }
-  
-  /**
-   * Returns <code>true</code> if the given <code>piece</code> is or contains a staircase
-   * with a top cut out shape.  
-   */
-  private boolean containsStaircases(HomePieceOfFurniture piece) {
-    if (piece instanceof HomeFurnitureGroup) {
-      for (HomePieceOfFurniture groupPiece : ((HomeFurnitureGroup)piece).getFurniture()) {
-        if (containsStaircases(groupPiece)) {
-          return true;
-        }
-      }
-      return false;
-    } else {
-      return piece.getStaircaseCutOutShape() != null;
-    }
-  }
-  
   /**
    * Adds a room listener to home rooms that updates the children of the given 
    * <code>group</code>, each time a room is added, updated or deleted. 

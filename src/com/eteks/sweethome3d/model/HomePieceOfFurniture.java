@@ -614,6 +614,20 @@ public class HomePieceOfFurniture implements PieceOfFurniture, Serializable, Sel
   }
 
   /**
+   * Returns true if this piece is or contains a door or window.
+   */
+  public boolean containsDoorsAndWindows() {
+    return isDoorOrWindow();
+  }
+
+  /**
+   * Returns true if this piece is or contains a staircase with a cut out shape.
+   */
+  public boolean containsStaircases() {
+    return getStaircaseCutOutShape() != null;
+  }
+
+  /**
    * Returns the icon of this piece of furniture.
    */
   public Content getIcon() {

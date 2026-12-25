@@ -231,6 +231,26 @@ public class HomeFurnitureGroup extends HomePieceOfFurniture {
     return this.doorOrWindow;
   }
 
+  @Override
+  public boolean containsDoorsAndWindows() {
+    for (HomePieceOfFurniture piece : getFurniture()) {
+      if (piece.containsDoorsAndWindows()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Override
+  public boolean containsStaircases() {
+    for (HomePieceOfFurniture piece : getFurniture()) {
+      if (piece.containsStaircases()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Returns <code>true</code> if all furniture of this group are resizable.
    */
