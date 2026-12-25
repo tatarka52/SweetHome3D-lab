@@ -22,30 +22,13 @@ package com.eteks.sweethome3d.viewcontroller;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.lang.ref.WeakReference;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.net.URLConnection;
-import java.net.URLStreamHandler;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-import javax.swing.text.BadLocationException;
-import javax.swing.text.ChangedCharSetException;
-import javax.swing.text.MutableAttributeSet;
 import javax.swing.text.html.HTML;
-import javax.swing.text.html.HTML.Tag;
-import javax.swing.text.html.HTMLDocument;
-import javax.swing.text.html.HTMLEditorKit;
 
 import com.eteks.sweethome3d.model.UserPreferences;
 import com.eteks.sweethome3d.tools.ResourceURLContent;
@@ -61,8 +44,6 @@ public class HelpController implements Controller {
   public enum Property {HELP_PAGE, BROWSER_PAGE, 
       PREVIOUS_PAGE_ENABLED, NEXT_PAGE_ENABLED, HIGHLIGHTED_TEXT}
 
-  private static final String SEARCH_RESULT_PROTOCOL = "search";
-  
   private final UserPreferences       preferences;
   private final ViewFactory           viewFactory;
   private final PropertyChangeSupport propertyChangeSupport;
@@ -207,7 +188,7 @@ public class HelpController implements Controller {
    * Returns the highlighted text.
    */
   public String getHighlightedText() {
-    return getHelpPage() == null || SEARCH_RESULT_PROTOCOL.equals(getHelpPage().getProtocol()) 
+    return getHelpPage() == null || HelpSearch.SEARCH_RESULT_PROTOCOL.equals(getHelpPage().getProtocol())
         ? null
         : this.highlightedText;
   }
@@ -330,280 +311,10 @@ public class HelpController implements Controller {
    * the result.
    */
   public void search(String searchedText) {
-    URL helpIndex = getHelpIndexPageURL();
-    String [] searchedWords = getLowerCaseSearchedWords(searchedText);
-    List<HelpDocument> helpDocuments = searchInHelpDocuments(helpIndex, searchedWords);
-    URL applicationIconUrl = null;
-    try {
-      applicationIconUrl = new ResourceURLContent(HelpController.class, "resources/help/images/applicationIcon32.png").getURL();
-    } catch (Exception ex) {
-      // Ignore icon
-    }
-    // Build dynamically the search result page
-    final StringBuilder htmlText = new StringBuilder(
-        "<html><head><meta http-equiv='content-type' content='text/html;charset=UTF-8'><link href='" 
-        + new ResourceURLContent(HelpController.class, "resources/help/help.css").getURL()
-        + "' rel='stylesheet'></head><body bgcolor='#ffffff'>\n"
-        + "<div id='banner'><div id='helpheader'>"
-        + "  <a class='bread' href='" + helpIndex + "'> " 
-        +        this.preferences.getLocalizedString(HelpController.class, "helpTitle") + "</a>"
-        + "</div></div>"
-        + "<div id='mainbox' align='left'>"
-        + "  <table width='100%' border='0' cellspacing='0' cellpadding='0'>"
-        + "    <tr valign='bottom' height='32'>"
-        + "      <td width='3' height='32'>&nbsp;</td>"
-        + (applicationIconUrl != null 
-              ? "<td width='32' height='32'><img src='" + applicationIconUrl + "' height='32' width='32'></td>" 
-              : "")
-        + "      <td width='8' height='32'>&nbsp;&nbsp;</td>"
-        + "      <td valign='bottom' height='32'><font id='topic'>" 
-        +            this.preferences.getLocalizedString(HelpController.class, "searchResult") + "</font></td>"
-        + "    </tr>"
-        + "    <tr height='10'><td colspan='4' height='10'>&nbsp;</td></tr>"
-        + "  </table>"
-        + "  <table width='100%' border='0' cellspacing='0' cellpadding='3'>");
-    
-    if (helpDocuments.size() == 0) {
-      String searchNotFound = this.preferences.getLocalizedString(HelpController.class, "searchNotFound", searchedText); 
-      htmlText.append("<tr><td><p>" + searchNotFound + "</td></tr>");
-    } else {
-      String searchFound = this.preferences.getLocalizedString(HelpController.class, "searchFound", searchedText); 
-      htmlText.append("<tr><td colspan='2'><p>" + searchFound + "</td></tr>");
-      
-      URL searchRelevanceImage = new ResourceURLContent(HelpController.class, "resources/searchRelevance.gif").getURL();
-      for (HelpDocument helpDocument : helpDocuments) {
-        // Add hyperlink to help document found
-        htmlText.append("<tr><td valign='middle' nowrap><a href='" + helpDocument.getBase() + "'>" 
-            + helpDocument.getTitle() + "</a></td><td valign='middle'>");
-        // Add relevance image
-        for (int i = 0; i < helpDocument.getRelevance() && i < 50; i++) {
-          htmlText.append("<img src='" + searchRelevanceImage + "' width='4' height='12'>");
-        }
-        htmlText.append("</td></tr>");
-      }
-    }
-    htmlText.append("</table></div></body></html>");
-
-    try {
-      // Show built HTML text as a page read from an URL
-      showPage(new URL(null, SEARCH_RESULT_PROTOCOL + "://" + htmlText.hashCode(), new URLStreamHandler() {
-          @Override
-          protected URLConnection openConnection(URL url) throws IOException {
-            return new URLConnection(url) {
-                @Override
-                public void connect() throws IOException {
-                  // Don't need to connect
-                }
-                
-                @Override
-                public InputStream getInputStream() throws IOException {
-                  return new ByteArrayInputStream(
-                      htmlText.toString().getBytes("UTF-8"));
-                }
-              };
-          }
-        }));
-    } catch (MalformedURLException ex) {
-      // Can't happen
+    URL resultsPage = new HelpSearch(this.preferences, this).createResultsPage(getHelpIndexPageURL(), searchedText);
+    if (resultsPage != null) {
+      showPage(resultsPage);
     }
   }
 
-  /**
-   * Returns the searched words in the given text.
-   */
-  private String [] getLowerCaseSearchedWords(String searchedText) {
-    String [] searchedWords = searchedText.split("\\s");
-    for (int i = 0; i < searchedWords.length; i++) {
-      searchedWords [i] = searchedWords [i].toLowerCase().trim();
-    }
-    return searchedWords;
-  }
-
-  /**
-   * Searches <code>searchedWords</code> in help documents and returns 
-   * the list of matching documents sorted from the most relevant to the least relevant.
-   * This method uses some Swing classes for their HTML parsing capabilities 
-   * and not to create components.
-   */
-  private List<HelpDocument> searchInHelpDocuments(URL helpIndex, String [] searchedWords) {
-    List<URL> parsedDocuments = new ArrayList<URL>(); 
-    parsedDocuments.add(helpIndex);
-    
-    List<HelpDocument> helpDocuments = new ArrayList<HelpDocument>();
-    // Parse all the URLs added to parsedDocuments at each loop
-    for (int i = 0; i < parsedDocuments.size(); i++) {
-      try {
-        // Parse a HTML document
-        URL helpDocumentUrl = parsedDocuments.get(i);
-        HelpDocument helpDocument = new HelpDocument(helpDocumentUrl, searchedWords);
-        helpDocument.parse();
-        // If searched text was found add it to returned documents list
-        if (helpDocument.getRelevance() > 0) {
-          helpDocuments.add(helpDocument);
-        }
-        // Check if the HTML file contains new URLs to parse
-        for (URL url : helpDocument.getReferencedDocuments()) {
-          String lowerCaseFile = url.getFile().toLowerCase();
-          if (lowerCaseFile.endsWith(".html")
-              && !parsedDocuments.contains(url)) {
-            parsedDocuments.add(url);
-          } 
-        } 
-      } catch (IOException ex) {
-        // Ignore unknown documents (their URLs should be checked outside of Sweet Home 3D)
-      }
-    }
-    // Sort by relevance
-    Collections.sort(helpDocuments, new Comparator<HelpDocument>() {
-        public int compare(HelpDocument document1, HelpDocument document2) {
-          return document2.getRelevance() - document1.getRelevance();
-        }
-      });
-    return helpDocuments;
-  }
-
-  /**
-   * A help HTML document parsed with <code>HTMLEditorKit</code>. 
-   */
-  private class HelpDocument extends HTMLDocument {
-    // Documents set referenced in this file 
-    private Set<URL>     referencedDocuments = new HashSet<URL>();
-    private String []    searchedWords;
-    private int          relevance;
-    private String       title = "";
-
-    public HelpDocument(URL helpDocument, String [] searchedWords) {
-      this.searchedWords = searchedWords;
-      // Store HTML file base
-      setBase(helpDocument);
-    }
-
-    /**
-     * Parses this document. 
-     */
-    public void parse() throws IOException {
-      HTMLEditorKit html = new HTMLEditorKit();
-      Reader urlReader = null;
-      try {
-        urlReader = new InputStreamReader(getBase().openStream(), "ISO-8859-1");
-        // Parse HTML file first without ignoring charset directive
-        putProperty("IgnoreCharsetDirective", Boolean.FALSE);
-        try {
-          html.read(urlReader, this, 0);
-        } catch (ChangedCharSetException ex) {
-          // Retrieve document real encoding
-          String mimeType = ex.getCharSetSpec();
-          String encoding = mimeType.substring(mimeType.indexOf("=") + 1).trim();
-          // Restart reading document with its real encoding
-          urlReader.close();
-          urlReader = new InputStreamReader(getBase().openStream(), encoding);
-          putProperty("IgnoreCharsetDirective", Boolean.TRUE);
-          html.read(urlReader, this, 0);
-        }
-      } catch (BadLocationException ex) {
-      } finally {
-        if (urlReader != null) {
-          try {
-            urlReader.close();
-          } catch (IOException ex) {
-          }
-        }
-      }
-    }
-
-    public Set<URL> getReferencedDocuments() {
-      return this.referencedDocuments;
-    }
-    
-    public int getRelevance() {
-      return this.relevance;
-    }
-    
-    public String getTitle() {
-      return this.title;
-    }
-    
-    private void addReferencedDocument(String referencedDocument) {
-      try {        
-        URL url = new URL(getBase(), referencedDocument);
-        if (!isBrowserPage(url)) {
-          URL urlWithNoAnchor = new URL(
-              url.getProtocol(), url.getHost(), url.getPort(), url.getFile());
-          this.referencedDocuments.add(urlWithNoAnchor);
-        }
-      } catch (MalformedURLException e) {
-        // Ignore malformed URLs (they should be checked outside of Sweet Home 3D)
-      }
-    }
-
-    @Override
-    public HTMLEditorKit.ParserCallback getReader(int pos) {
-      // Change default callback reader
-      return new HelpReader();
-    }
-
-    // Reader that tracks all <a href=...> tags in current HTML document 
-    private class HelpReader extends HTMLEditorKit.ParserCallback {
-      private boolean inTitle;
-
-      @Override
-      public void handleStartTag(HTML.Tag tag,
-                                 MutableAttributeSet att, int pos) {
-        if (tag.equals(HTML.Tag.A)) { // <a href=...> tag
-          String attribute = (String)att.getAttribute(HTML.Attribute.HREF);
-          if (attribute != null) {
-            addReferencedDocument(attribute);
-          }
-        } else if (tag.equals(HTML.Tag.TITLE)) {
-          this.inTitle = true;
-        } 
-      }
-      
-      @Override
-      public void handleEndTag(Tag tag, int pos) {
-        if (tag.equals(HTML.Tag.TITLE)) {
-          this.inTitle = false;
-        }
-      }
-      
-      @Override
-      public void handleSimpleTag(Tag tag, MutableAttributeSet att, int pos) {
-        if (tag.equals(HTML.Tag.META)) {
-          String nameAttribute = (String)att.getAttribute(HTML.Attribute.NAME); 
-          String contentAttribute = (String)att.getAttribute(HTML.Attribute.CONTENT);
-          if ("keywords".equalsIgnoreCase(nameAttribute)
-              && contentAttribute != null) {
-            searchWords(contentAttribute);
-          }
-        }
-      }
-      
-      @Override
-      public void handleText(char [] data, int pos) {
-        String text = new String(data);
-        if (this.inTitle) {
-          title += text;
-        }
-        searchWords(text);
-      }
-
-      private void searchWords(String text) {
-        String lowerCaseText = text.toLowerCase();
-        for (String searchedWord : searchedWords) {
-          for (int index = 0; index < lowerCaseText.length(); index += searchedWord.length() + 1) {
-            index = lowerCaseText.indexOf(searchedWord, index);
-            if (index == -1) {
-              break;
-            } else {
-              relevance++;
-              // Give more relevance to searchedWord when it's found in title
-              if (this.inTitle) {
-                relevance++;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
 }
