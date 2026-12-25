@@ -64,6 +64,20 @@ public class Camera implements Serializable, Cloneable {
   private transient PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
 
   /**
+   * Creates a camera from its location and angles.
+   */
+  public Camera(CameraPose pose) {
+    this(pose.getX(), pose.getY(), pose.getZ(), pose.getYaw(), pose.getPitch(), pose.getFieldOfView());
+  }
+
+  /**
+   * Returns a snapshot of the camera location and angles.
+   */
+  public CameraPose getPose() {
+    return new CameraPose(getX(), getY(), getZ(), getYaw(), getPitch(), getFieldOfView());
+  }
+
+  /**
    * Creates a camera at given location and angles at midday and using a pinhole lens.
    */
   public Camera(float x, float y, float z, float yaw, float pitch, float fieldOfView) {

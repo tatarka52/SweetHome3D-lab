@@ -52,6 +52,13 @@ public class ObserverCamera extends Camera implements Selectable {
   private transient PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
 
   /**
+   * Creates an observer camera from its location and angles.
+   */
+  public ObserverCamera(CameraPose pose) {
+    super(pose);
+  }
+
+  /**
    * Creates a camera at given location and angle.
    */
   public ObserverCamera(float x, float y, float z, float yaw, float pitch, float fieldOfView) {

@@ -135,6 +135,7 @@ import com.eteks.sweethome3d.j3d.Object3DBranchFactory;
 import com.eteks.sweethome3d.j3d.TextureManager;
 import com.eteks.sweethome3d.j3d.Wall3D;
 import com.eteks.sweethome3d.model.Camera;
+import com.eteks.sweethome3d.model.CameraPose;
 import com.eteks.sweethome3d.model.CollectionEvent;
 import com.eteks.sweethome3d.model.CollectionListener;
 import com.eteks.sweethome3d.model.Home;
@@ -1038,8 +1039,7 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
       cameraInterpolator.moveCamera(camera);
     } else {
       Transform3D transform = new Transform3D();
-      updateViewPlatformTransform(transform, camera.getX(), camera.getY(), 
-          camera.getZ(), camera.getYaw(), camera.getPitch());
+      updateViewPlatformTransform(transform, camera.getPose());
       viewPlatformTransform.setTransform(transform);
     }
     clearPrintedImageCache();
@@ -1071,13 +1071,11 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
         synchronized (this) {
           Alpha alpha = getAlpha();
           if (alpha == null || alpha.finished()) {
-            this.initialCamera = new Camera(camera.getX(), camera.getY(), camera.getZ(), 
-                camera.getYaw(), camera.getPitch(), camera.getFieldOfView());
+            this.initialCamera = new Camera(camera.getPose());
           } else if (alpha.value() < 0.3) {
             Transform3D finalTransformation = new Transform3D();
             // Jump directly to final location
-            updateViewPlatformTransform(finalTransformation, this.finalCamera.getX(), this.finalCamera.getY(), this.finalCamera.getZ(), 
-                this.finalCamera.getYaw(), this.finalCamera.getPitch());
+            updateViewPlatformTransform(finalTransformation, this.finalCamera.getPose());
             getTarget().setTransform(finalTransformation);
             this.initialCamera = this.finalCamera;
           } else {
@@ -1089,8 +1087,7 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
                 this.initialCamera.getPitch() + (this.finalCamera.getPitch() - this.initialCamera.getPitch()) * alpha.value(), 
                 finalCamera.getFieldOfView());
           }
-          this.finalCamera = new Camera(finalCamera.getX(), finalCamera.getY(), finalCamera.getZ(), 
-              finalCamera.getYaw(), finalCamera.getPitch(), finalCamera.getFieldOfView());
+          this.finalCamera = new Camera(finalCamera.getPose());
           
           // Create an animation that will interpolate camera location 
           // between initial camera and final camera in 150 ms
@@ -1117,12 +1114,12 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
     
     @Override
     public synchronized void computeTransform(float alpha, Transform3D transform) {
-      updateViewPlatformTransform(transform, 
+      updateViewPlatformTransform(transform, new CameraPose(
           this.initialCamera.getX() + (this.finalCamera.getX() - this.initialCamera.getX()) * alpha, 
           this.initialCamera.getY() + (this.finalCamera.getY() - this.initialCamera.getY()) * alpha, 
           this.initialCamera.getZ() + (this.finalCamera.getZ() - this.initialCamera.getZ()) * alpha, 
           this.initialCamera.getYaw() + (this.finalCamera.getYaw() - this.initialCamera.getYaw()) * alpha, 
-          this.initialCamera.getPitch() + (this.finalCamera.getPitch() - this.initialCamera.getPitch()) * alpha);
+          this.initialCamera.getPitch() + (this.finalCamera.getPitch() - this.initialCamera.getPitch()) * alpha, 0));
     }
   }
   
@@ -1130,20 +1127,19 @@ public class HomeComponent3D extends JComponent implements com.eteks.sweethome3d
    * Updates <code>viewPlatformTransform</code> transform from camera angles and location.
    */
   private void updateViewPlatformTransform(Transform3D transform, 
-                                           float cameraX, float cameraY, float cameraZ, 
-                                           float cameraYaw, float cameraPitch) {
+                                           CameraPose pose) {
     Transform3D yawRotation = new Transform3D();
-    yawRotation.rotY(-cameraYaw + Math.PI);
+    yawRotation.rotY(-pose.getYaw() + Math.PI);
     
     Transform3D pitchRotation = new Transform3D();
-    pitchRotation.rotX(-cameraPitch);
+    pitchRotation.rotX(-pose.getPitch());
     yawRotation.mul(pitchRotation);
 
     transform.setIdentity();
-    transform.setTranslation(new Vector3f(cameraX, cameraZ, cameraY));
+    transform.setTranslation(new Vector3f(pose.getX(), pose.getZ(), pose.getY()));
     transform.mul(yawRotation);
     
-    this.camera = new Camera(cameraX, cameraY, cameraZ, cameraYaw, cameraPitch, 0);
+    this.camera = new Camera(pose.getX(), pose.getY(), pose.getZ(), pose.getYaw(), pose.getPitch(), 0);
   }
 
   /**

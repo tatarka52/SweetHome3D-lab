@@ -360,8 +360,7 @@ public class VideoPanel extends JPanel implements DialogView {
           List<Selectable> paintedItems = super.getPaintedItems();
           // Take into account camera locations in plan bounds
           for (Camera camera : controller.getCameraPath()) {
-            paintedItems.add(new ObserverCamera(camera.getX(), camera.getY(), camera.getZ(), 
-                camera.getYaw(), camera.getPitch(), camera.getFieldOfView()));
+            paintedItems.add(new ObserverCamera(camera.getPose()));
           }
           return paintedItems;
         }
